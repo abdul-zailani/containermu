@@ -30,6 +30,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 ## 5. Daftar Workspace Skills
 
 Seluruh prosedur generasi konten berada di `.agents/skills/`:
+- `dalil-validator`: Memvalidasi sumber dalil (Qur'an API / bank dalil terkurasi) dan mencegah duplikasi via `data/posted-history.json`.
 - `hadist-quote-generator`: Generate hadist shahih, refleksi sunnah, & caption IG.
 - `vespa-visual-prompt`: Generate prompt foto/ilustrasi Vespa klasik yang clean untuk latar quote.
 - `ig-content-planner`: Menyusun jadwal konten mingguan, ide Reels, & hashtag.

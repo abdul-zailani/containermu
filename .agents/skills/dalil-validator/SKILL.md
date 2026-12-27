@@ -1,0 +1,45 @@
+---
+name: dalil-validator
+description: Memvalidasi keabsahan sumber Al-Qur'an, hadist shahih/hasan, dan atsar Salafush Shalih serta mencegah duplikasi konten dengan mengecek data/posted-history.json sebelum render.
+---
+
+# Dalil Validator & Anti-Duplikat (`@containermu`)
+
+Gunakan skill ini **sebelum** menjalankan `hadist-quote-generator` atau `ig-post-renderer` untuk memastikan setiap dalil **valid sumbernya** dan **belum pernah diposting**.
+
+## File & Tooling
+
+- Script CLI: [scripts/dalil_registry.py](./scripts/dalil_registry.py)
+- Bank Dalil Terkurasi: `data/dalil-bank.json`
+- Riwayat Postingan (Anti-Duplikat): `data/posted-history.json`
+
+## Prosedur Wajib
+
+1. **Cek Anti-Duplikat:**
+   Jalankan perintah cek sebelum memilih dalil:
+   ```bash
+   python3 .agents/skills/dalil-validator/scripts/dalil_registry.py check --dalil-id muslim-35
+   ```
+   Atau lihat daftar dalil di bank yang **belum** pernah dipakai:
+   ```bash
+   python3 .agents/skills/dalil-validator/scripts/dalil_registry.py available
+   ```
+
+2. **Verifikasi Sumber Dalil (Hybrid):**
+   - **Ayat Al-Qur'an:** Gunakan sub-perintah `verify-quran` untuk mengambil teks Arab & terjemahan Indonesia resmi langsung dari API (`api.quran.com` / `equran.id`):
+     ```bash
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-quran --surah 2 --ayah 168
+     ```
+   - **Hadist / Atsar:** Ambil dari `data/dalil-bank.json` yang sudah terkurasi, atau verifikasi silang melalui `sunnah.com` / `dorar.net` sebelum menambahkannya ke `data/dalil-bank.json`.
+   - **Aturan Ketat:** Hanya terima hadist **Shahih** atau **Hasan** dengan nomor hadist & perawi jelas. Tolak hadist dhaif, maudhu', atau kutipan tanpa sumber.
+
+3. **Catat Setelah Render / Posting:**
+   Setiap kali postingan selesai dirender, catat ke `data/posted-history.json` agar tidak pernah terduplikasi:
+   ```bash
+   python3 .agents/skills/dalil-validator/scripts/dalil_registry.py log \
+     --dalil-id muslim-35 \
+     --headline "Tenang di Jalan, Berkah di Tujuan." \
+     --format single \
+     --theme golden-hour \
+     --status draft
+   ```

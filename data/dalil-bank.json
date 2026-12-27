@@ -1,0 +1,58 @@
+{
+  "dalil": [
+    {
+      "id": "bukhari-6464-muslim-783",
+      "type": "hadist",
+      "theme_tag": "ISTIQOMAH",
+      "source": "HR. Bukhari no. 6464 & Muslim no. 783",
+      "grade": "Shahih (Muttafaqun 'alaih)",
+      "translation_id": "Amalan yang paling dicintai oleh Allah adalah amalan yang kontinu (konsisten) meskipun sedikit.",
+      "reference_url": "https://sunnah.com/bukhari:6464"
+    },
+    {
+      "id": "qs-2-168",
+      "type": "quran",
+      "theme_tag": "REZEKI HALAL",
+      "source": "QS. Al-Baqarah: 168",
+      "grade": "Al-Qur'an",
+      "translation_id": "Wahai manusia! Makanlah dari (makanan) yang halal dan baik yang terdapat di bumi, dan janganlah kamu mengikuti langkah-langkah setan. Sungguh, setan itu musuh yang nyata bagimu.",
+      "reference_url": "https://quran.com/2/168"
+    },
+    {
+      "id": "muslim-35",
+      "type": "hadist",
+      "theme_tag": "ADAB DI JALAN",
+      "source": "HR. Muslim no. 35",
+      "grade": "Shahih",
+      "translation_id": "Iman itu ada tujuh puluh sekian cabang; yang paling utama adalah ucapan Laa ilaaha illallah, dan yang paling rendah adalah menyingkirkan gangguan dari jalan.",
+      "reference_url": "https://sunnah.com/muslim:35b"
+    },
+    {
+      "id": "bukhari-6116",
+      "type": "hadist",
+      "theme_tag": "MENAHAN AMARAH",
+      "source": "HR. Bukhari no. 6116",
+      "grade": "Shahih",
+      "translation_id": "Janganlah engkau marah! Nabi mengulanginya beberapa kali: Janganlah engkau marah.",
+      "reference_url": "https://sunnah.com/bukhari:6116"
+    },
+    {
+      "id": "bukhari-6446-muslim-1051",
+      "type": "hadist",
+      "theme_tag": "QANA'AH",
+      "source": "HR. Bukhari no. 6446 & Muslim no. 1051",
+      "grade": "Shahih (Muttafaqun 'alaih)",
+      "translation_id": "Bukanlah kekayaan itu karena banyaknya harta benda, akan tetapi kekayaan yang sebenarnya adalah kekayaan jiwa (hati yang merasa cukup).",
+      "reference_url": "https://sunnah.com/bukhari:6446"
+    },
+    {
+      "id": "muslim-1342",
+      "type": "hadist",
+      "theme_tag": "DOA SAFAR",
+      "source": "HR. Muslim no. 1342",
+      "grade": "Shahih",
+      "translation_id": "Mahasuci Allah yang telah menundukkan kendaraan ini untuk kami, padahal kami sebelumnya tidak mampu menguasainya, dan sesungguhnya kami akan kembali kepada Tuhan kami.",
+      "reference_url": "https://sunnah.com/muslim:1342a"
+    }
+  ]
+}
