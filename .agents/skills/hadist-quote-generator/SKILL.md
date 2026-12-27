@@ -28,11 +28,11 @@ Sebelum menulis konten, baca panduan gaya dan daftar tema di [style-and-sources.
      - *Headline* singkat & ngena (maksimal 5–8 kata, ukuran besar agar terbaca dari thumbnail feed).
      - Kutipan inti hadist/dalil yang ringkas (1–2 kalimat) + nama perawi/takhrij yang jelas di bagian bawah.
      - Hindari paragraf panjang di dalam gambar; pindahkan penjelasan detail ke caption atau pecah menjadi Carousel.
-   - **Caption Instagram:**
-     - *Hook* pembuka yang dekat dengan keseharian anak Vespa (1–2 kalimat).
+   - **Caption Instagram (terintegrasi dengan `ig-post-renderer`):**
+     - *Hook* pembuka (maksimal 125 karakter agar tidak terpotong *"More..."* di IG) yang dekat dengan keseharian anak Vespa.
      - Penjelasan ringkas atau terjemahan lengkap hadist + sumber takhrij yang jelas.
      - Refleksi praktis (*actionable reminder*) yang lembut dan tidak menggurui.
-     - Ajakan kebaikan (*call to reflection*) + 5–8 hashtag relevan.
+     - Ajakan kebaikan (*call to reflection*) + 5–8 hashtag relevan (otomatis diformat ke `caption.txt` oleh `render_post.py` jika disertakan dalam JSON).
 
 4. **Cek Kepatuhan:**
    - Pastikan bahasa Indonesia terasa santai, hangat, dan ramah untuk komunitas.

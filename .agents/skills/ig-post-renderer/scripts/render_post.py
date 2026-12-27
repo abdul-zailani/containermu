@@ -11,6 +11,29 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = SKILL_DIR / "assets"
 THEMES_DIR = ASSETS_DIR / "themes"
 
+HASHTAG_BANKS = {
+    "ADAB DI JALAN": [
+        "#containermu", "#adabdijalan", "#vespasunnah",
+        "#hadistshahih", "#vespaindonesia", "#sunmorivespa"
+    ],
+    "REZEKI HALAL": [
+        "#containermu", "#rezekihalal", "#vespasunnah",
+        "#vespakeluarga", "#adabmuslim", "#pengingatdiri"
+    ],
+    "ISTIQOMAH": [
+        "#containermu", "#istiqomah", "#vespasunnah",
+        "#hadistshahih", "#vespaindonesia", "#pengingatdiri"
+    ],
+    "DOA SAFAR": [
+        "#containermu", "#doasafar", "#vespasunnah",
+        "#touringvespa", "#hadistshahih", "#vespakeluarga"
+    ],
+    "DEFAULT": [
+        "#containermu", "#vespasunnah", "#hadistshahih",
+        "#vespaindonesia", "#pengingatdiri", "#sunnahharian"
+    ],
+}
+
 
 def resolve_image_path(data: dict, default_theme: str = "golden-hour") -> Path:
     if data.get("image_path"):
@@ -42,6 +65,40 @@ def render_html_to_png(html_content: str, output_path: Path) -> None:
         page.set_content(html_content, wait_until="networkidle")
         page.screenshot(path=str(output_path), type="png")
         browser.close()
+
+
+def build_caption(data: dict) -> str | None:
+    cap = data.get("caption")
+    if not cap:
+        return None
+
+    if isinstance(cap, str):
+        return cap.strip() + "\n"
+
+    hook = cap.get("hook", "").strip()
+    if len(hook) > 125:
+        print(f"WARNING: Hook caption ({len(hook)} karakter) > 125 karakter, berisiko terpotong 'More...' di IG.")
+
+    parts = []
+    if hook:
+        parts.append(hook)
+    if cap.get("body"):
+        parts.append(cap["body"].strip())
+    if cap.get("reflection"):
+        parts.append(cap["reflection"].strip())
+    if cap.get("cta"):
+        parts.append(cap["cta"].strip())
+
+    hashtags = cap.get("hashtags")
+    if not hashtags:
+        tag_key = data.get("tag", "").upper()
+        hashtags = HASHTAG_BANKS.get(tag_key, HASHTAG_BANKS["DEFAULT"])
+    if len(hashtags) > 8:
+        print(f"WARNING: Jumlah hashtag ({len(hashtags)}) > 8, dipangkas ke 8 agar tetap clean.")
+        hashtags = hashtags[:8]
+
+    parts.append(" ".join(hashtags))
+    return "\n\n".join(parts) + "\n"
 
 
 def build_single(data: dict) -> str:
@@ -100,9 +157,9 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render @containermu IG posts (1080x1350 PNG)")
+    parser = argparse.ArgumentParser(description="Render @containermu IG posts (1080x1350 PNG + caption.txt)")
     parser.add_argument("--input", required=True, help="Path to JSON post definition")
-    parser.add_argument("--output-dir", required=True, help="Output directory for PNG files")
+    parser.add_argument("--output-dir", required=True, help="Output directory for PNG and caption files")
     args = parser.parse_args()
 
     data = json.loads(Path(args.input).read_text(encoding="utf-8"))
@@ -124,6 +181,13 @@ def main() -> None:
             print(f"Rendered: {out_file}")
     else:
         raise ValueError(f"Unknown mode: {mode}")
+
+    caption_text = build_caption(data)
+    if caption_text:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        cap_file = out_dir / "caption.txt"
+        cap_file.write_text(caption_text, encoding="utf-8")
+        print(f"Generated: {cap_file}")
 
 
 if __name__ == "__main__":

@@ -34,9 +34,16 @@ Tersedia di [assets/themes/](./assets/themes/):
      "headline": "Tenang di Jalan, Berkah di Tujuan.",
      "quote": "Menyingkirkan gangguan dari jalan adalah bagian dari cabang keimanan.",
      "source": "HR. Muslim no. 35",
-     "note": "Pelan bukan berarti tertinggal. Jaga adab, jaga lisan, dan hargai sesama."
+     "note": "Pelan bukan berarti tertinggal. Jaga adab, jaga lisan, dan hargai sesama.",
+     "caption": {
+       "hook": "Pelan di jalan bukan berarti tertinggal.",
+       "body": "Menyingkirkan gangguan dari jalan adalah bagian dari cabang keimanan (HR. Muslim no. 35 — Shahih).",
+       "reflection": "Jaga adab, jaga lisan, dan hargai sesama pengguna jalan.",
+       "cta": "Save pengingat ini sebelum riding berikutnya."
+     }
    }
    ```
+   *(Blok `"caption"` opsional. Jika diisi, script otomatis membuat `caption.txt` siap copy-paste ke IG, mengecek panjang hook ≤125 karakter, dan menambahkan 5–8 hashtag sesuai `"tag"`.)*
 
    **Untuk Carousel (`mode: "carousel"`):**
    ```json
