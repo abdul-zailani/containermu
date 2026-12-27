@@ -162,6 +162,46 @@ def send_to_telegram(token: str, chat_id: str, photo_path: Path, caption_text: s
             raise RuntimeError(f"Telegram sendMessage gagal: {res2}")
 
 
+def resolve_token() -> str:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN_NEW", "").strip()
+    if not token:
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    return token
+
+
+def validate_token(token: str) -> None:
+    if not token:
+        raise ValueError(
+            "TELEGRAM_BOT_TOKEN_NEW (atau TELEGRAM_BOT_TOKEN) belum diset di environment atau file .env lokal."
+        )
+    if ":" not in token:
+        raise ValueError(
+            "Format token Telegram tidak valid (harus token raw dengan tanda ':'). "
+            "Jika memakai kartu kredensial Antigravity, gunakan kind=\"raw_secret\", bukan http_secret."
+        )
+
+
+def list_recent_chats(token: str) -> list[dict]:
+    url = f"https://api.telegram.org/bot{token}/getUpdates"
+    with urllib.request.urlopen(url, timeout=15) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram getUpdates gagal: {data}")
+    chats: dict[int, dict] = {}
+    for update in data.get("result", []):
+        msg = update.get("message") or update.get("channel_post") or update.get("my_chat_member") or {}
+        chat = msg.get("chat")
+        if chat and "id" in chat:
+            chats[chat["id"]] = {
+                "id": chat["id"],
+                "type": chat.get("type"),
+                "title": chat.get("title"),
+                "username": chat.get("username"),
+                "first_name": chat.get("first_name"),
+            }
+    return list(chats.values())
+
+
 def main() -> int:
     load_dotenv(ROOT_DIR / ".env")
 
@@ -169,11 +209,34 @@ def main() -> int:
         description="Generate 1 konten @containermu (PNG 1080x1350 + caption IG) dan kirim ke Telegram"
     )
     parser.add_argument("--dalil-id", default=None, help="Pilih dalil_id spesifik (opsional)")
-    parser.add_argument("--theme", default="auto", help="Nama tema atau 'auto' (default)")
+    parser.add_argument("--theme", default="auto", help="Nama tema atau 'auto' (default: 4 tema berpapan)")
     parser.add_argument("--output-dir", default=None, help="Override folder output")
     parser.add_argument("--dry-run", action="store_true", help="Render & QA saja tanpa kirim Telegram")
     parser.add_argument("--log", action="store_true", help="Paksa catat ke posted-history.json saat dry-run")
+    parser.add_argument(
+        "--get-chat-id",
+        action="store_true",
+        help="Tampilkan daftar chat_id terbaru dari Telegram getUpdates tanpa menampilkan token",
+    )
     args = parser.parse_args()
+
+    if args.get_chat_id:
+        token = resolve_token()
+        try:
+            validate_token(token)
+            chats = list_recent_chats(token)
+            if not chats:
+                print("Belum ada chat terbaru. Kirim /start ke bot Telegram terlebih dahulu, lalu jalankan ulang.")
+            else:
+                print(json.dumps(chats, indent=2, ensure_ascii=False))
+            return 0
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace").replace(token, "[REDACTED]")
+            print(f"ERROR: Telegram HTTP {e.code}: {body}", file=sys.stderr)
+            return 1
+        except Exception as e:
+            print(f"ERROR: {str(e).replace(token, '[REDACTED]')}", file=sys.stderr)
+            return 1
 
     dalil = pick_dalil(args.dalil_id)
     out_dir = Path(args.output_dir) if args.output_dir else build_output_dir(dalil["id"])
@@ -227,13 +290,26 @@ def main() -> int:
             )
         return 0
 
-    token = os.environ.get("TELEGRAM_BOT_TOKEN_NEW", "").strip()
-    if not token:
-        token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    token = resolve_token()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat_id:
+    try:
+        validate_token(token)
+    except ValueError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
+    if not chat_id:
         print(
-            "ERROR: TELEGRAM_BOT_TOKEN_NEW (atau TELEGRAM_BOT_TOKEN) dan TELEGRAM_CHAT_ID wajib diset di environment atau file .env lokal.",
+            "ERROR: TELEGRAM_CHAT_ID wajib diset. Kirim /start ke bot lalu jalankan: python3 scripts/daily_telegram.py --get-chat-id",
+            file=sys.stderr,
+        )
+        return 1
+
+    bot_id = token.split(":", 1)[0]
+    if chat_id == bot_id:
+        print(
+            f"ERROR: TELEGRAM_CHAT_ID ({chat_id}) sama dengan ID bot itu sendiri. "
+            "Kirim /start ke bot lalu jalankan 'python3 scripts/daily_telegram.py --get-chat-id' untuk mendapat Chat ID tujuan yang benar.",
             file=sys.stderr,
         )
         return 1

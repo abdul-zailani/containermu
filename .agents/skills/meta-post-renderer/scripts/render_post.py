@@ -18,8 +18,6 @@ ROTATION_ORDER = [
     "pom-bensin",
     "tempat-makan",
     "masjid",
-    "morning-ride",
-    "golden-hour",
 ]
 
 SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan", "masjid"}

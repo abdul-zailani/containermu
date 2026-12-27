@@ -9,14 +9,15 @@ Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasi
 
 ## Preset Background Plug-and-Play (Rotasi Otomatis)
 
-Tersedia 6 preset ilustrasi keluarga Vespa (*faceless*) dengan papan nama **polos kosong** di [assets/themes/](./assets/themes/):
-- `"jalanan-iklan"` — Jalanan dengan papan reklame kosong di tepi jalan.
-- `"pom-bensin"` — SPBU klasik minimalis dengan papan reklame kosong.
-- `"tempat-makan"` — Kedai / rumah makan santai dengan papan nama kayu kosong.
-- `"masjid"` — Masjid minimalis modern dengan papan nama kosong di depan gerbang.
-- `"morning-ride"` — Suasana pagi sejuk cerah.
-- `"golden-hour"` — Suasana senja keemasan hangat.
-- `"auto"` *(Default)* — Otomatis memutar tema berikutnya berdasarkan `data/posted-history.json`.
+Tersedia 6 preset ilustrasi keluarga Vespa (*faceless*) di [assets/themes/](./assets/themes/):
+- **Rotasi otomatis (`"theme": "auto"`, default — 4 tema berpapan polos kosong):**
+  - `"jalanan-iklan"` — Jalanan dengan papan reklame kosong di tepi jalan.
+  - `"pom-bensin"` — SPBU klasik minimalis dengan papan reklame kosong.
+  - `"tempat-makan"` — Kedai / rumah makan santai dengan papan nama kayu kosong.
+  - `"masjid"` — Masjid minimalis modern dengan papan nama kosong di depan gerbang.
+- **Pilihan manual (tanpa papan reklame):**
+  - `"morning-ride"` — Suasana pagi sejuk cerah.
+  - `"golden-hour"` — Suasana senja keemasan hangat.
 
 *(Opsional: jika user menyebutkan nama tempat/masjid/UMKM atau melampirkan alamat Google Maps di sesi chat, tambahkan blok `"place": {"name": "...", "promo": "...", "address": "...", "gmaps_url": "..."}`. `name`/`promo` tampil di papan ilustrasi, sedangkan `address`/`gmaps_url` tampil sebagai `📍` di teks caption. **Jangan** taruh teks promosi iklan di caption. Jika `"place"` tidak diisi, papan dan caption tetap polos bersih.)*
 

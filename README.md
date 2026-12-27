@@ -108,8 +108,9 @@ Terintegrasi dari [`sergebulaev/instagram-skills`](https://github.com/sergebulae
 
 ## 6 Preset Tema Plug-and-Play & Slot Lokasi Opsional
 
-Semua tema tersimpan di `.agents/skills/meta-post-renderer/assets/themes/` dengan karakter keluarga *faceless* + Vespa sidecar dan **papan kosong polos**:
-- `jalanan-iklan` · `pom-bensin` · `tempat-makan` · `masjid` · `morning-ride` · `golden-hour`
+Semua tema tersimpan di `.agents/skills/meta-post-renderer/assets/themes/` dengan karakter keluarga *faceless* + Vespa sidecar:
+- **Rotasi otomatis (`"theme": "auto"`):** hanya memutar 4 tema **berpapan kosong polos** (`jalanan-iklan` · `pom-bensin` · `tempat-makan` · `masjid`).
+- **Pilihan manual (tanpa papan):** `morning-ride` · `golden-hour`.
 
 Jika di sesi chat kamu menyebutkan nama tempat/masjid/UMKM atau melampirkan alamat Google Maps, cukup tambahkan blok opsional `"place"` pada JSON:
 - `name` (+ opsional `promo`) ditampilkan **di dalam papan ilustrasi** (bukan di caption).
@@ -122,16 +123,22 @@ Jika di sesi chat kamu menyebutkan nama tempat/masjid/UMKM atau melampirkan alam
 
 ## Otomasi Harian ke Telegram (`06.00 WIB` — Tanpa GitHub Actions)
 
-Karena tidak bergantung pada billing GitHub Actions, gunakan script portable `scripts/daily_telegram.py`:
+> [!IMPORTANT]
+> **Status Penjadwalan:** Script ini **tidak** berjalan otomatis dari GitHub Actions (billing issue) maupun dari VM chat Antigravity (`crontab` tidak terpasang dan VM bisa *pause* saat idle). Untuk jalan otomatis `06.00 WIB` setiap hari, pasang `cron` / `systemd timer` di PC, VPS, atau Termux pribadi.
+
+Gunakan token **raw secret** (bukan placeholder proxy-swapped `http_secret`) karena Telegram Bot API menaruh token di path URL `/bot<TOKEN>/method`.
 
 ```bash
 # 1. Salin .env.example ke .env dan isi token baru + Chat ID (JANGAN commit .env)
 cp .env.example .env
 
-# 2. Uji render & QA tanpa mengirim ke Telegram
+# 2. (Opsional) Cari Chat ID tujuan setelah kirim /start ke bot
+python3 scripts/daily_telegram.py --get-chat-id
+
+# 3. Uji render & QA tanpa mengirim ke Telegram
 python3 scripts/daily_telegram.py --dry-run
 
-# 3. Generate 1 konten harian & kirim PNG + caption_ig.txt ke Telegram
+# 4. Generate 1 konten harian & kirim PNG + caption_ig.txt ke Telegram
 python3 scripts/daily_telegram.py
 ```
 

@@ -34,8 +34,8 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Karakter Signature (`Faceless`):** Keluarga Muslim 4 orang tanpa wajah (Ayah, Ibu berhijab/gamis rapi, 2 anak perempuan usia 5 & 3 tahun berhijab kecil & helm anak) bersama **Vespa PX klasik bersespan (*sidecar*)** warna *sage green*/*cream*.
 - **Palet Warna:** *Warm Off-White* `#F7F5F0`, *Soft Sand* `#EAE5DC`, *Charcoal* `#1C1E21`, *Sage Olive* `#4E5D4E`, *Warm Terracotta* `#B56345`.
 - **6 Preset Tema Plug-and-Play** (di `.agents/skills/meta-post-renderer/assets/themes/`):
-  - `jalanan-iklan`, `pom-bensin`, `tempat-makan`, `masjid` *(semua memiliki papan nama/reklame **polos kosong**)*, `morning-ride`, dan `golden-hour`.
-  - Default rotasi otomatis: `"theme": "auto"`.
+  - **Rotasi otomatis (`"theme": "auto"`, default — 4 tema berpapan polos kosong):** `jalanan-iklan`, `pom-bensin`, `tempat-makan`, dan `masjid`.
+  - **Pilihan manual (tanpa papan reklame):** `morning-ride` dan `golden-hour`.
 - **Aturan Tempat / Promosi UMKM & Google Maps Opsional:**
   - Semua template default dibiarkan **polos kosong**.
   - Jika user menyebutkan nama tempat/masjid/UMKM di sesi chat, isi blok opsional `"place"` (`name`, opsional `promo`). Teks tempat/promo hanya tampil **di dalam papan ilustrasi** — **jangan** menaruh teks promosi iklan di dalam caption.
@@ -68,7 +68,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - `qa-editor-manhaj`: Gatekeeper QA otomatis (`qa_check.py`) & checklist editor manhaj.
 
 ### Tooling Harian Portable (`scripts/`)
-- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json`, render PNG + teks Meta, jalankan QA, dan kirim `post_single.png` + `caption_ig.txt` ke Telegram Bot (wajib pakai env/`.env` lokal — **jangan** simpan token di Git).
+- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json`, render PNG + teks Meta, jalankan QA, dan kirim `post_single.png` + `caption_ig.txt` ke Telegram Bot (wajib **raw secret** env/`.env` lokal — **jangan** simpan token di Git; tersedia `--get-chat-id`). Belum terjadwal otomatis di GitHub Actions/VM chat; pasang `cron` (`0 23 * * *` UTC = `06.00 WIB`) di PC/VPS/Termux pribadi.
 
 ### Skills Vendor GitHub (`.agents/skills.json` → `vendor/skills/instagram-skills/skills`)
 Diaktifkan lewat `include_only` dari `sergebulaev/instagram-skills` (MIT):
