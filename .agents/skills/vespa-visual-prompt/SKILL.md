@@ -1,29 +1,34 @@
 ---
 name: vespa-visual-prompt
-description: Menghasilkan prompt foto atau ilustrasi bernuansa Vespa klasik (vintage, hangat, street photography) untuk latar quote dan carousel @containermu sesuai batasan visual.
+description: Menghasilkan prompt ilustrasi signature Warm Flat Lo-Fi Clean Illustration (keluarga Muslim tanpa wajah 4 orang + Vespa klasik sidecar) untuk membuat tema background baru yang konsisten di @containermu.
 ---
 
 # Vespa Visual Prompt (`@containermu`)
 
-Gunakan skill ini saat user membutuhkan prompt image generation (AI image generator) atau arahan konsep foto untuk background quote hadist dan carousel `@containermu`.
+Gunakan skill ini saat user ingin **membuat tema background lokasi baru** yang konsisten dengan 6 tema plug-and-play `@containermu` (`jalanan-iklan`, `pom-bensin`, `tempat-makan`, `masjid`, `morning-ride`, `golden-hour`).
 
 ## Referensi Wajib
 
-Baca panduan palet warna, komposisi, dan batasan visual di [visual-guidelines.md](./references/visual-guidelines.md).
+Baca standar karakter keluarga *faceless*, palet warna, komposisi langit, dan aturan papan nama kosong di [visual-guidelines.md](./references/visual-guidelines.md).
 
 ## Prosedur Eksekusi
 
-1. **Identifikasi Kebutuhan Visual:**
-   - Rasio aspek: **4:5** (Feed Portrait), **1:1** (Square), atau **9:16** (Reels Cover / Story).
-   - Suasana: Pagi berkabut (*morning ride*), senja hangat (*golden hour*), hujan/aspal basah, garasi klasik, atau tepi jalan pedesaan.
+1. **Tentukan Lokasi & Suasana Baru:**
+   - Contoh lokasi: bengkel Vespa klasik, taman kota, tepi pantai/bukit, minimarket/warung kopi, atau area rest area safar.
+   - Rasio aspek default: **`3:4`** (agar pas mengisi kanvas `1080x1350` / `4:5` di `meta-post-renderer` tanpa memotong karakter keluarga).
 
-2. **Terapkan Batasan Visual `@containermu`:**
-   - Fokus pada **unit Vespa klasik** (misal Vespa PX, Sprint, Super, VBB, atau detail stang, spion bulat, lampu depan, bodi tepong).
-   - Jika ada pengendara, gunakan sudut **siluet jauh** atau **tampak belakang (*back-view*)** mengenakan helm klasik. **Hindari** *close-up* wajah atau penggambaran makhluk bernyawa secara detail.
-   - Sisakan **ruang kosong (*negative space*)** sekitar 30–40% (langit, aspal, atau dinding polos) agar teks hadist mudah terbaca dan tidak bertabrakan dengan objek Vespa.
+2. **Kunci Identitas Karakter & Vespa Signature (`Faceless`):**
+   - **Ayah:** Jaket kasual *olive* atau *sand* + helm retro.
+   - **Ibu:** Gamis & hijab syar'i warna *terracotta* atau *sage* + helm retro.
+   - **2 Anak Perempuan (usia 5 & 3 tahun):** Gamis/busana tertutup pastel *earth-tone*, kerudung kecil, + helm anak.
+   - **Wajib Tanpa Wajah:** Wajah mulus polos tanpa mata, hidung, atau mulut (*completely faceless*).
+   - **Kendaraan:** Vespa PX klasik *sage green* atau *cream* dengan *sidecar*/sespan serasi.
 
-3. **Susun Output Prompt:**
-   - Berikan **2 variasi prompt** dalam bahasa Inggris (agar optimal di image generator) beserta ringkasan konsep dalam bahasa Indonesia:
-     - **Variasi A:** Gaya *film photography* / *vintage street* yang hangat.
-     - **Variasi B:** Gaya minimalis / *clean editorial* dengan *negative space* luas untuk teks quote.
-   - Sertakan saran **tipografi & warna teks** (misal: teks putih gading `#F5F2EB` atau *charcoal* `#1E1E1E`) agar kontras dan estetis.
+3. **Kunci Komposisi Template Plug-and-Play:**
+   - Letakkan seluruh karakter, Vespa, dan bangunan di **1/3 bagian bawah** kanvas.
+   - Sisakan **~60% bagian atas sebagai langit bersih/polos** (*negative space*) untuk kartu quote kaca (*frosted glass card*) di `meta-post-renderer`.
+   - Jika lokasi butuh ruang promo/nama tempat/masjid, sertakan **papan reklame atau papan kayu kosong polos** (*completely blank signboard, zero text, zero logo*).
+
+4. **Susun Output Prompt:**
+   - Berikan prompt siap pakai dalam bahasa Inggris (optimal untuk image generator) + ringkasan komposisi dalam bahasa Indonesia.
+   - Ingatkan langkah integrasi bila tema disimpan ke `.agents/skills/meta-post-renderer/assets/themes/<nama-tema>.jpg`, lalu tambahkan ke `ROTATION_ORDER` dan CSS `.sign-<nama-tema>` (jika ada papan kosong).

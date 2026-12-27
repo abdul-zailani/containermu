@@ -1,24 +1,34 @@
-# Panduan Visual `@containermu` (Clean Minimalist Editorial)
+# Panduan Visual Signature `@containermu`
 
-## 1. Estetika & Mood Warna
+## 1. Gaya Utama (`Warm Flat Lo-Fi Clean Illustration`)
 
-- **Nuansa Utama:** *Clean minimalist editorial*, pencahayaan natural yang tenang, *whitespace* luas, tanpa efek *grunge*/kertas sobek yang membuat teks sulit dibaca.
-- **Palet Warna:**
-  - *Warm Off-White (Background):* `#F7F5F0`
-  - *Soft Sand (Card / Border):* `#EAE5DC`
+- **Nuansa:** Ilustrasi vektor datar (*flat lo-fi clean vector*) yang hangat, tenang, modern, dan estetik untuk Gen Z & Alpha — **bukan** foto grunge, bukan tekstur kertas sobek, dan bukan kolase padat.
+- **Palet Warna Kanonis:**
+  - *Warm Off-White (Card / Sky Highlight):* `#F7F5F0`
+  - *Soft Sand (Glass / Border):* `#EAE5DC`
   - *Charcoal Ink (Teks Utama):* `#1C1E21`
   - *Muted Charcoal (Teks Sekunder):* `#5C6168`
-  - *Sage Olive (Aksen):* `#4E5D4E`
-  - *Warm Terracotta (Aksen Sorotan):* `#B56345`
+  - *Sage Olive (Vespa / Aksen):* `#4E5D4E`
+  - *Warm Terracotta (Aksen / Highlight):* `#B56345`
 
-## 2. Aturan Komposisi & Batasan
+## 2. Konsistensi Karakter Keluarga *Faceless* & Vespa Sidecar
 
-- **Subjek Utama:** Vespa klasik (PX, Sprint, Super, PTS/Smallframe, VBB) terparkir di pinggir jalan sepi, depan masjid/surau kayu, jalanan pegunungan, atau garasi vintage.
-- **Batasan Makhluk Bernyawa:** Utamakan objek mati (Vespa, helm di atas jok, jalanan, kopi/teh di pinggir jalan, pemandangan). Jika ada pengendara, tampilkan dari belakang (*back-view*) atau siluet jauh.
-- **Negative Space:** Selalu arahkan komposisi (*rule of thirds*, *low angle*, atau *wide shot*) agar ada area bersih untuk meletakkan teks hadist.
+Gunakan spesifikasi ini di **setiap** prompt tema baru agar visual `@containermu` selalu konsisten dan mudah dikenali di feed Instagram, Threads, Facebook Page, maupun WhatsApp Channel:
 
-## 3. Kata Kunci Prompt yang Direkomendasikan
+- **Subjek:** Keluarga Muslim 4 orang bersama Vespa PX klasik bersespan (*sidecar*):
+  - **Ayah:** Mengemudi atau berdiri di samping Vespa, jaket kasual *olive* (`#4E5D4E`) atau *sand*, helm retro.
+  - **Ibu:** Gamis tertutup dan hijab rapi warna *terracotta*/*cream* atau *sage*/*beige*, helm retro.
+  - **2 Anak Perempuan (usia 5 & 3 tahun):** Busana tertutup pastel *earth-tone*, kerudung kecil, helm anak.
+- **Aturan Wajah:** Semua karakter **wajib *faceless*** (`completely faceless, smooth blank faces with no eyes, nose, or mouth`).
+- **Kendaraan:** Vespa PX klasik warna *sage green* atau *cream-and-sage* dengan jok cokelat dan *sidecar* serasi.
 
-- Pencahayaan: `golden hour sunlight`, `soft morning mist`, `overcast diffused light`, `warm late afternoon shadow`
-- Kamera/Gaya: `shot on 35mm Kodak Portra 400`, `analog film aesthetic`, `minimalist editorial photography`, `shallow depth of field`, `clean negative space at top`
-- Hindari: `neon cyberpunk`, `crowded street`, `close-up portrait`, `text or watermark`
+## 3. Komposisi Plug-and-Play (`3:4` → `1080x1350`)
+
+- **1/3 Bawah Kanvas:** Seluruh karakter, Vespa sidecar, jalanan/gedung, dan papan nama.
+- **~60% Atas Kanvas:** Langit bersih/polos tanpa objek ramai agar kartu quote kaca (*frosted glass card*) terbaca tajam bahkan dari thumbnail kecil.
+- **Papan Kosong Opsional:** Untuk lokasi yang bisa memuat nama tempat/masjid/UMKM, tambahkan papan reklame atau papan kayu yang **benar-benar kosong polos** (`completely blank signboard, no text, no logo, no watermark`).
+
+## 4. Kata Kunci Prompt Referensi
+
+- Wajib: `Warm flat lo-fi clean vector illustration, modern Gen Z aesthetic`, `faceless Muslim family of four`, `classic sage green Vespa PX scooter with a matching sidecar`, `completely faceless (smooth blank faces with no eyes, nose, or mouth)`, `upper 60% is a wide, clean, uncluttered warm sky for typography`, `no grunge texture, no text, no watermark`
+- Hindari: `grunge`, `torn paper`, `close-up face`, `eyes`, `mouth`, `neon cyberpunk`, `crowded street`, `baked-in text or logo`

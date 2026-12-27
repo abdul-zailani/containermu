@@ -1,55 +1,124 @@
-# Containermu — Antigravity Skills & Content Tooling
+# Containermu — Antigravity Skills & Meta Content Tooling
 
 > [!NOTE]
-> **Bukan Aplikasi Container / Docker:** Meskipun bernama `containermu`, repositori ini **bukan** software container, Docker, atau Kubernetes. Nama **Containermu** berarti *"wadah pengingatmu"* dan merupakan repositori **Antigravity Skills & Content Tooling** untuk akun Instagram **[@containermu](https://instagram.com/containermu)** — wadah berbagi hadist shahih dan quote Islami bernuansa komunitas Vespa.
+> **Bukan Aplikasi Container / Docker:** Meskipun bernama `containermu`, repositori ini **bukan** software container, Docker, atau Kubernetes. Nama **Containermu** berarti *"wadah pengingatmu"* dan merupakan repositori **Antigravity Skills & Content Tooling** untuk akun **`@containermu`** di ekosistem **Meta** (**Instagram, Threads, Facebook Page, dan WhatsApp Channel**) — wadah berbagi hadist shahih, ayat Al-Qur'an, dan nasihat sunnah bernuansa keluarga & komunitas Vespa.
 
 ## Struktur Workspace (`agy-customizations`)
 
-Repositori ini mengikuti standar **Antigravity Customization System** sehingga seluruh aturan dan skill otomatis terdeteksi saat workspace dibuka di Antigravity:
+Repositori ini mengikuti standar **Antigravity Customization System** (`.agents/skills/` + `.agents/skills.json` + `AGENTS.md`) sehingga seluruh aturan, skill internal, dan skill vendor otomatis terdeteksi saat workspace dibuka di Antigravity:
 
 ```text
 containermu/
-├── AGENTS.md                                  # Panduan brand, standar dalil, & batasan audio/visual
+├── AGENTS.md                                  # Aturan brand Meta, manhaj, pipeline, & override vendor
 ├── README.md                                  # Dokumentasi repositori
+├── assets/
+│   └── brand/
+│       ├── logo_avatar_ig.png                 # Logo icon-only batok Vespa klasik (avatar bulat)
+│       └── logo_full_wordmark.png             # Logo batok Vespa + tipografi containermu
+├── data/
+│   ├── dalil-bank.json                        # Bank dalil terkurasi (Shahih/Hasan & Al-Qur'an)
+│   └── posted-history.json                    # Riwayat postingan (anti-duplikat & rotasi tema)
+├── output/
+│   ├── batch-01/                              # Contoh batch konten perdana (siap upload)
+│   └── preview-umkm/                          # Preview polos kosong 4 tema berpapan
+├── vendor/
+│   └── skills/
+│       └── instagram-skills/                  # Vendored sergebulaev/instagram-skills (MIT)
 └── .agents/
+    ├── skills.json                            # Mendaftarkan 5 skill vendor terpilih (include_only)
     └── skills/
-        ├── hadist-quote-generator/            # Generator hadist shahih, refleksi sunnah, & caption IG
+        ├── dalil-validator/                   # Validasi dalil (API Qur'an) & anti-duplikat
         │   ├── SKILL.md
-        │   └── references/
-        │       └── style-and-sources.md
-        ├── vespa-visual-prompt/               # Generator prompt visual Vespa klasik untuk background quote
+        │   └── scripts/dalil_registry.py
+        ├── hadist-quote-generator/            # Generator quote hadist & copywriting Meta
         │   ├── SKILL.md
-        │   └── references/
-        │       └── visual-guidelines.md
-        ├── ig-content-planner/                # Perencana konten mingguan, hook Reels, & hashtag
+        │   └── references/style-and-sources.md
+        ├── vespa-visual-prompt/               # Prompt tema baru keluarga Vespa faceless
         │   ├── SKILL.md
-        │   └── references/
-        │       └── content-pillars.md
-        └── ig-post-renderer/                  # Renderer poster & carousel 1080x1350 PNG (Clean Editorial)
+        │   └── references/visual-guidelines.md
+        ├── meta-content-planner/              # Rencana konten mingguan IG, Threads, FB, WA Channel
+        │   ├── SKILL.md
+        │   └── references/content-pillars.md
+        └── meta-post-renderer/                # Renderer PNG 1080x1350 + 4 file teks Meta
             ├── SKILL.md
             ├── assets/
             │   ├── single_quote.html
-            │   └── carousel_slide.html
-            └── scripts/
-                └── render_post.py
+            │   ├── carousel_slide.html
+            │   └── themes/                    # 6 preset keluarga Vespa faceless (polos kosong)
+            │       ├── golden-hour.jpg
+            │       ├── jalanan-iklan.jpg
+            │       ├── masjid.jpg
+            │       ├── morning-ride.jpg
+            │       ├── pom-bensin.jpg
+            │       └── tempat-makan.jpg
+            └── scripts/render_post.py
 ```
+
+## Ekosistem Meta yang Didukung
+
+Satu kali render JSON melalui `meta-post-renderer` menghasilkan visual universal **`1080x1350` (`4:5`) PNG** sekaligus **4 file teks siap copy-paste**:
+
+| Platform | File Output | Optimasi Format |
+| :--- | :--- | :--- |
+| **Instagram** | `caption_ig.txt` | Hook ≤125 karakter, spasi rapi, `📍` opsional, 5–8 hashtag |
+| **Threads** | `post_threads.txt` | Gaya ngobrol Gen Z/Alpha ringkas **≤500 karakter**, tanpa *hashtag wall* |
+| **Facebook Page** | `post_fb.txt` | Storytelling hangat komunitas Vespa, 2–4 hashtag, link GMaps clickable |
+| **WhatsApp Channel** | `post_wa_channel.txt` | Broadcast harian ringkas dengan `*bold*`, tanpa hashtag |
 
 ## Daftar Skills
 
-1. **`hadist-quote-generator`**
-   Menghasilkan konten kutipan hadist shahih/hasan lengkap dengan teks Arab (opsional), terjemahan bahasa Indonesia yang hangat, perawi/takhrij yang jelas, serta caption Instagram yang *relatable* dengan keseharian anak Vespa.
-2. **`vespa-visual-prompt`**
-   Menyusun prompt gambar/foto bernuansa Vespa klasik (*clean minimalist editorial*) untuk latar poster quote maupun carousel, dengan batasan visual yang selaras dengan pedoman akun.
-3. **`ig-content-planner`**
-   Merancang jadwal konten mingguan, ide *hook* Reels POV *riding* (tanpa musik, fokus *ambient* mesin Vespa atau *voiceover*), serta kurasi hashtag yang relevan.
-4. **`ig-post-renderer`**
-   Merender desain poster **Single Quote Card** dan **Carousel** (`1080x1350` / `4:5` PNG) bergaya **Clean Minimalist Editorial** yang mudah dibaca di feed IG oleh Gen Z & Alpha.
+### Skills Internal (`.agents/skills/`)
+1. **`dalil-validator`** — Memvalidasi ayat Al-Qur'an lewat API resmi (`equran.id`), merujuk `data/dalil-bank.json` (Shahih/Hasan), dan mencegah duplikasi lewat `data/posted-history.json`.
+2. **`hadist-quote-generator`** — Meracik headline, kutipan hadist, refleksi sunnah, dan copywriting ramah Gen Z/Alpha untuk 4 platform Meta.
+3. **`vespa-visual-prompt`** — Menyusun prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga Muslim *faceless* 4 orang + Vespa PX sidecar + 60% langit kosong + papan kosong opsional).
+4. **`meta-content-planner`** — Merancang jadwal konten mingguan terpadu untuk Instagram (termasuk Reels tanpa musik), Threads, Facebook Page, dan WhatsApp Channel.
+5. **`meta-post-renderer`** — Merender PNG `1080x1350` (rotasi otomatis `"theme": "auto"` dari 6 preset tema + dukungan opsional `"place"` untuk papan nama & alamat GMaps) serta 4 file teks Meta.
 
-## Cara Menggunakan
+### Skills Vendor GitHub (`.agents/skills.json`)
+Terintegrasi dari [`sergebulaev/instagram-skills`](https://github.com/sergebulaev/instagram-skills) (`include_only`):
+- **`ig-humanizer`** — Menghilangkan gaya bahasa kaku khas AI pada caption/slide & audit hook 125 karakter.
+- **`ig-hook-extractor`** — Meracik hook pembuka yang kuat.
+- **`ig-carousel-planner`** — Menyusun kerangka carousel multi-slide yang mendorong *swipe* & *save*.
+- **`ig-profile-optimizer`** — Optimasi bio, display name, dan highlight profil.
+- **`ig-repurposer`** — Mengadaptasi konten lintas platform ke format native.
 
-1. Buka atau clone repositori ini sebagai workspace di **Antigravity**.
-2. Antigravity akan otomatis membaca `AGENTS.md` dan mendeteksi seluruh skill di `.agents/skills/`.
-3. Panggil skill secara langsung di chat atau minta agent membuat konten, misalnya:
-   - *"Buatkan quote hadist tentang adab di jalan untuk feed Instagram @containermu"*
-   - *"Buatkan prompt visual Vespa klasik sore hari untuk background quote"*
-   - *"Susun jadwal konten IG minggu ini untuk @containermu"*
+*(Catatan: sesuai `AGENTS.md`, seluruh skill vendor tunduk pada manhaj & gaya `@containermu`, serta langkah publish via Publora diabaikan karena rendering dilakukan lokal lewat `meta-post-renderer`.)*
+
+## 6 Preset Tema Plug-and-Play & Slot Lokasi Opsional
+
+Semua tema tersimpan di `.agents/skills/meta-post-renderer/assets/themes/` dengan karakter keluarga *faceless* + Vespa sidecar dan **papan kosong polos**:
+- `jalanan-iklan` · `pom-bensin` · `tempat-makan` · `masjid` · `morning-ride` · `golden-hour`
+
+Jika di sesi chat kamu menyebutkan nama tempat/masjid/UMKM atau melampirkan alamat Google Maps, cukup tambahkan blok opsional `"place"` pada JSON:
+- `name` (+ opsional `promo`) ditampilkan **di dalam papan ilustrasi** (bukan di caption).
+- `address` (+ opsional `gmaps_url`) ditampilkan sebagai `📍` di caption.
+
+## Aset Brand (`assets/brand/`)
+
+- `logo_avatar_ig.png` — Ikon batok lampu & stang Vespa klasik (`1:1`, *icon-only*) untuk avatar bulat.
+- `logo_full_wordmark.png` — Ikon batok Vespa klasik + wordmark `containermu` (`1:1`) untuk header/stiker/merchandise.
+
+## Alur Kerja End-to-End
+
+```bash
+# 1. Cek dalil tersedia & verifikasi ayat Al-Qur'an
+python3 .agents/skills/dalil-validator/scripts/dalil_registry.py available
+python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-quran --surah 2 --ayah 168
+
+# 2. Render PNG 1080x1350 + 4 file teks Meta (IG, Threads, FB Page, WA Channel)
+python3 .agents/skills/meta-post-renderer/scripts/render_post.py \
+  --input data.json \
+  --output-dir ./output/post-baru
+
+# 3. Catat ke riwayat agar tidak duplikat & rotasi tema berlanjut
+python3 .agents/skills/dalil-validator/scripts/dalil_registry.py log \
+  --dalil-id qs-2-168 \
+  --headline "Yang Halal Selalu Bikin Tenang." \
+  --format single \
+  --theme golden-hour \
+  --status draft
+```
+
+## Lisensi & Atribusi
+
+Skill vendor pada `vendor/skills/instagram-skills/` berasal dari [`sergebulaev/instagram-skills`](https://github.com/sergebulaev/instagram-skills) di bawah lisensi **MIT** (lihat [LICENSE](./vendor/skills/instagram-skills/LICENSE)).

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "path": "vendor/skills/instagram-skills/skills",
+      "include_only": [
+        "ig-humanizer",
+        "ig-hook-extractor",
+        "ig-carousel-planner",
+        "ig-profile-optimizer",
+        "ig-repurposer"
+      ]
+    }
+  ]
+}

@@ -1,37 +1,74 @@
-# AGENTS.md — Panduan Workspace `@containermu`
+# AGENTS.md — Panduan Workspace `@containermu` (Ekosistem Meta)
 
-Repositori ini berisi tooling dan **Antigravity Skills** untuk mengelola konten akun Instagram **`@containermu`** (*"Wadah pengingatmu"* — berbagi hadist dan nasihat sunnah bernuansa komunitas Vespa).
+Repositori ini berisi tooling, aset brand, dan **Antigravity Skills** untuk mengelola konten akun **`@containermu`** (*"Wadah pengingatmu"* — berbagi hadist shahih, ayat Al-Qur'an, dan nasihat sunnah bernuansa keluarga & komunitas Vespa) di seluruh **ekosistem Meta**: **Instagram, Threads, Facebook Page, dan WhatsApp Channel**.
 
 ## 1. Identitas & Manhaj (Internal Guardrails)
 
-- **Rujukan Pemahaman:** Konten berlandaskan Al-Qur'an dan As-Sunnah sesuai pemahaman **Salafush Shalih**.
-- **Pendekatan Publik:** Gunakan pendekatan yang **halus, hangat, bijak (hikmah), dan ramah bagi teman-teman komunitas Vespa** maupun audiens umum.
+- **Rujukan Pemahaman:** Seluruh konten berlandaskan Al-Qur'an dan As-Sunnah sesuai pemahaman **Salafush Shalih**.
+- **Pendekatan Publik:** Gunakan pendekatan yang **halus, hangat, bijak (hikmah), dan ramah bagi komunitas Vespa** maupun audiens umum (khususnya Gen Z & Alpha).
   - Hindari melabeli diri atau menggunakan istilah yang memicu perdebatan khilafiyah/politik.
-  - Fokus pada tema tauhid, adab harian, akhlak berkendara, ukhuwah, tazkiyatun nafs, serta sunnah-sunnah praktis saat safar/touring.
+  - Fokus pada tema tauhid, adab harian, akhlak berkendara, safar, rezeki halal, shalat berjamaah, qana'ah, ukhuwah, dan tazkiyatun nafs.
 
-## 2. Standar Validasi Dalil & Hadist
+## 2. Standar Validasi Dalil & Anti-Duplikat
 
 Setiap kali menghasilkan atau menyunting konten keagamaan:
-- **Wajib Takhrij Jelas:** Cantumkan nama perawi atau kitab rujukan utama (contoh: *HR. Bukhari no. ...*, *HR. Muslim no. ...*, atau keterangan derajat dari ulama ahli hadist seperti *Shahih menurut Syaikh Al-Albani*).
-- **Hanya Shahih atau Hasan:** Dilarang menggunakan hadist *dhaif* (lemah), *maudhu'* (palsu), atau kutipan tanpa asal-usul yang jelas. Jika status hadist diragukan, ganti dengan hadist lain yang shahih.
-- **Kutipan Ulama / Atsar:** Diperbolehkan mengutip perkataan Salafush Shalih atau ulama mu'tabar (misalnya Ibnu Qayyim al-Jauziyyah, Ibnul Jauzi, Syaikh Bin Baz, Syaikh Utsaimin) dengan mencantumkan nama ulama/kitabnya secara jelas.
+- **Wajib Melalui `dalil-validator`:** Cek keabsahan sumber dan pastikan `dalil_id` belum pernah digunakan di `data/posted-history.json`.
+- **Wajib Takhrij Jelas:** Cantumkan nama perawi dan nomor hadist/kitab rujukan (contoh: *HR. Bukhari no. 6464 & Muslim no. 783*, atau keterangan derajat dari ulama ahli hadist seperti *Shahih menurut Syaikh Al-Albani*).
+- **Ayat Al-Qur'an:** Verifikasi teks Arab & terjemahan resmi melalui `dalil_registry.py verify-quran`. Jangan menebak atau memparafrase ayat dari ingatan.
+- **Hanya Shahih atau Hasan:** Dilarang memakai hadist *dhaif* (lemah), *maudhu'* (palsu), atau kutipan tanpa asal-usul jelas. Dilarang mengarang nomor hadist.
+- **Kutipan Ulama / Atsar:** Diperbolehkan mengutip perkataan Salafush Shalih atau ulama mu'tabar (misalnya Ibnu Qayyim al-Jauziyyah, Ibnul Jauzi, Syaikh Bin Baz, Syaikh Utsaimin) dengan menyebutkan nama ulama/kitabnya.
 
-## 3. Gaya Bahasa (Gen Z & Alpha Friendly)
+## 3. Gaya Bahasa & Aturan Lintas Platform Meta
 
-- **Kasual, hangat, dan to-the-point** — kalimat pendek, mudah dipindai (*scannable*), tidak kaku, dan tidak menggurui, namun tetap menjaga adab dan kehormatan ilmu syar'i.
-- Hubungkan nasihat hadist secara natural dengan realita pengendara Vespa muda (sabar di jalan, menjaga salat saat riding/touring, rezeki halal, merawat silaturahmi, rendah hati).
+- **Gaya Utama:** Bahasa Indonesia **kasual, hangat, to-the-point, dan mudah dipindai** (ramah Gen Z & Alpha) tanpa mengurangi adab ilmu syar'i.
+- **Adaptasi 4 Platform Meta** (dihasilkan otomatis oleh `meta-post-renderer`):
+  - **Instagram (`caption_ig.txt`):** Hook ≤125 karakter, spasi rapi, dalil + takhrij, refleksi ringan, 5–8 hashtag.
+  - **Threads (`post_threads.txt`):** Nada ngobrol ringkas **≤500 karakter**, tanpa *hashtag wall*.
+  - **Facebook Page (`post_fb.txt`):** Storytelling lebih hangat untuk komunitas Vespa, 2–4 hashtag, link GMaps clickable (bila dilampirkan user).
+  - **WhatsApp Channel (`post_wa_channel.txt`):** Format broadcast harian ringkas dengan `*bold*`, tanpa hashtag.
 
-## 4. Identitas Visual Original (`Clean Minimalist Editorial`) & Batasan Audio
+## 4. Identitas Visual Signature, Iklan Papan Polos, & Batasan Audio
 
-- **Estetika Feed:** **Clean Minimalist Editorial** — latar *warm off-white* (`#F7F5F0`), *whitespace* luas (30–40% area bersih), tipografi *sans-serif* modern yang super jelas terbaca bahkan dari thumbnail feed IG (`1080x1350` / `4:5`), dan aksen warna tenang (*charcoal* `#1C1E21`, *sage* `#4E5D4E`, *terracotta* `#B56345`).
-- **Audio Reels/Video:** **Tanpa musik atau instrumen.** Gunakan suara asli mesin Vespa (2-tak/4-tak), *ambient* jalanan, atau *voiceover* narasi yang tenang.
-- **Visual & Gambar:** Fokus pada unit Vespa klasik, detail stang/spion/lampu, jalanan pagi/sore, pemandangan alam, atau siluet/*back-view* pengendara berhelm. **Minimalkan atau hindari** *close-up* wajah/makhluk bernyawa yang tidak diperlukan.
+- **Gaya Visual Kanonis:** **Warm Flat Lo-Fi Clean Illustration** dengan kartu kaca bersih (*frosted glass card*) di atas langit kosong (~60% area atas) pada kanvas `1080x1350` (`4:5` universal).
+- **Karakter Signature (`Faceless`):** Keluarga Muslim 4 orang tanpa wajah (Ayah, Ibu berhijab/gamis rapi, 2 anak perempuan usia 5 & 3 tahun berhijab kecil & helm anak) bersama **Vespa PX klasik bersespan (*sidecar*)** warna *sage green*/*cream*.
+- **Palet Warna:** *Warm Off-White* `#F7F5F0`, *Soft Sand* `#EAE5DC`, *Charcoal* `#1C1E21`, *Sage Olive* `#4E5D4E`, *Warm Terracotta* `#B56345`.
+- **6 Preset Tema Plug-and-Play** (di `.agents/skills/meta-post-renderer/assets/themes/`):
+  - `jalanan-iklan`, `pom-bensin`, `tempat-makan`, `masjid` *(semua memiliki papan nama/reklame **polos kosong**)*, `morning-ride`, dan `golden-hour`.
+  - Default rotasi otomatis: `"theme": "auto"`.
+- **Aturan Tempat / Promosi UMKM & Google Maps Opsional:**
+  - Semua template default dibiarkan **polos kosong**.
+  - Jika user menyebutkan nama tempat/masjid/UMKM di sesi chat, isi blok opsional `"place"` (`name`, opsional `promo`). Teks tempat/promo hanya tampil **di dalam papan ilustrasi** — **jangan** menaruh teks promosi iklan di dalam caption.
+  - Jika user melampirkan alamat/link Google Maps, isi `place.address` dan/atau `place.gmaps_url` agar otomatis tampil sebagai `📍` di caption (di atas hashtag).
+- **Audio Reels/Video:** **Tanpa musik atau instrumen.** Gunakan suara asli mesin Vespa, *ambient* jalanan, atau *voiceover* tenang.
 
-## 5. Daftar Workspace Skills
+## 5. Pipeline Kerja Standar (End-to-End)
 
-Seluruh prosedur generasi konten berada di `.agents/skills/`:
-- `dalil-validator`: Memvalidasi sumber dalil (Qur'an API / bank dalil terkurasi) dan mencegah duplikasi via `data/posted-history.json`.
-- `hadist-quote-generator`: Generate hadist shahih, refleksi sunnah, & caption IG.
-- `vespa-visual-prompt`: Generate prompt foto/ilustrasi Vespa klasik yang clean untuk latar quote.
-- `ig-content-planner`: Menyusun jadwal konten mingguan, ide Reels, & hashtag.
-- `ig-post-renderer`: Merender poster Single Quote Card & Carousel (`1080x1350` PNG) bergaya Clean Minimalist Editorial.
+1. **`dalil-validator`** — Cek validitas sumber (API Al-Qur'an / `data/dalil-bank.json`) dan pastikan bebas duplikat di `data/posted-history.json`.
+2. **`hadist-quote-generator`** *(+ `ig-carousel-planner` / `ig-hook-extractor` bila perlu)* — Susun headline, kutipan inti, kerangka slide, dan draf teks 4 platform Meta.
+3. **`ig-humanizer`** — Haluskan draf agar tidak terasa kaku seperti AI (**tanpa** mengubah lafaz/terjemahan dalil & nomor hadist).
+4. **`meta-post-renderer`** — Render PNG `1080x1350` (`"theme": "auto"` + `"place"` opsional) beserta `caption_ig.txt`, `post_threads.txt`, `post_fb.txt`, dan `post_wa_channel.txt`.
+5. **`dalil_registry.py log`** — Catat `dalil_id`, `headline`, `format`, `theme`, dan `status` ke `data/posted-history.json`.
+
+## 6. Daftar Workspace Skills
+
+### Skills Internal (`.agents/skills/`)
+- `dalil-validator`: Validasi sumber Al-Qur'an/hadist Shahih/Hasan & anti-duplikat (`data/posted-history.json`).
+- `hadist-quote-generator`: Racik hadist shahih, refleksi sunnah, & copywriting lintas platform Meta.
+- `vespa-visual-prompt`: Prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga *faceless* + Vespa sidecar).
+- `meta-content-planner`: Jadwal konten mingguan untuk IG, Threads, FB Page, & WA Channel (Reels tanpa musik).
+- `meta-post-renderer`: Renderer PNG `1080x1350` (6 tema + rotasi otomatis + papan polos opsional) & 4 file teks Meta.
+
+### Skills Vendor GitHub (`.agents/skills.json` → `vendor/skills/instagram-skills/skills`)
+Diaktifkan lewat `include_only` dari `sergebulaev/instagram-skills` (MIT):
+- `ig-humanizer`: Menghilangkan gaya bahasa AI pada caption/slide & audit hook 125 karakter.
+- `ig-hook-extractor`: Meracik dan membedah hook pembuka yang kuat.
+- `ig-carousel-planner`: Merancang struktur carousel multi-slide yang mendorong *swipe* & *save*.
+- `ig-profile-optimizer`: Optimasi bio, display name, dan highlight profil.
+- `ig-repurposer`: Mengadaptasi materi panjang/lintas platform ke format native.
+
+## 7. Override Wajib untuk Skill Vendor
+
+Saat menjalankan salah satu dari 5 skill vendor (`ig-*`):
+1. **Tunduk pada `AGENTS.md`:** Wajib menjaga manhaj Salafush Shalih, dalil Shahih/Hasan, bahasa Indonesia santai-hangat (Gen Z/Alpha), Reels tanpa musik, dan larangan teks iklan UMKM di caption.
+2. **Jangan Ubah Teks Dalil:** `ig-humanizer` hanya boleh menyunting kalimat pengantar/refleksi/CTA — teks hadist, ayat, perawi, dan nomor takhrij tidak boleh diubah.
+3. **Abaikan Publora & Publish Eksternal:** Seluruh instruksi publish/upload melalui **Publora** di skill vendor **diabaikan sepenuhnya**. Output akhir selalu dirender secara lokal melalui **`meta-post-renderer`** (`1080x1350` PNG + 4 file teks Meta).

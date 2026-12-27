@@ -5,7 +5,7 @@ description: Memvalidasi keabsahan sumber Al-Qur'an, hadist shahih/hasan, dan at
 
 # Dalil Validator & Anti-Duplikat (`@containermu`)
 
-Gunakan skill ini **sebelum** menjalankan `hadist-quote-generator` atau `ig-post-renderer` untuk memastikan setiap dalil **valid sumbernya** dan **belum pernah diposting**.
+Gunakan skill ini **sebelum** menjalankan `hadist-quote-generator` atau `meta-post-renderer` untuk memastikan setiap dalil **valid sumbernya** dan **belum pernah diposting**.
 
 ## File & Tooling
 
