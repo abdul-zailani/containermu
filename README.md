@@ -22,11 +22,21 @@ containermu/
 │   ├── batch-01/                              # Contoh batch konten perdana (siap upload)
 │   ├── preview-umkm/                          # Preview polos kosong 4 tema berpapan
 │   └── YYYY-MM-DD-<slug>/                     # Output harian / ad-hoc (mis. -02- jika >1 post/hari)
+├── scripts/
+│   └── daily_telegram.py                      # Generator & pengirim harian ke Telegram (tanpa GH Actions)
+├── .env.example                               # Template credential lokal (.env di-gitignore)
 ├── vendor/
 │   └── skills/
 │       └── instagram-skills/                  # Vendored sergebulaev/instagram-skills (MIT)
 └── .agents/
     ├── skills.json                            # Mendaftarkan 5 skill vendor terpilih (include_only)
+    ├── roles/                                 # Lean Team SOP (satu pintu via Content Manager)
+    │   ├── README.md
+    │   ├── content-manager.md
+    │   ├── peneliti-dalil.md
+    │   ├── penulis-meta.md
+    │   ├── desainer-render.md
+    │   └── qa-editor-manhaj.md
     └── skills/
         ├── dalil-validator/                   # Validasi dalil (API Qur'an) & anti-duplikat
         │   ├── SKILL.md
@@ -40,19 +50,22 @@ containermu/
         ├── meta-content-planner/              # Perencana konten ad-hoc, harian, & mingguan (7 hari)
         │   ├── SKILL.md
         │   └── references/content-pillars.md
-        └── meta-post-renderer/                # Renderer PNG 1080x1350 + 4 file teks Meta
+        ├── meta-post-renderer/                # Renderer PNG 1080x1350 + 4 file teks Meta
+        │   ├── SKILL.md
+        │   ├── assets/
+        │   │   ├── single_quote.html
+        │   │   ├── carousel_slide.html
+        │   │   └── themes/                    # 6 preset keluarga Vespa faceless (polos kosong)
+        │   │       ├── golden-hour.jpg
+        │   │       ├── jalanan-iklan.jpg
+        │   │       ├── masjid.jpg
+        │   │       ├── morning-ride.jpg
+        │   │       ├── pom-bensin.jpg
+        │   │       └── tempat-makan.jpg
+        │   └── scripts/render_post.py
+        └── qa-editor-manhaj/                  # Gatekeeper QA otomatis & checklist manhaj
             ├── SKILL.md
-            ├── assets/
-            │   ├── single_quote.html
-            │   ├── carousel_slide.html
-            │   └── themes/                    # 6 preset keluarga Vespa faceless (polos kosong)
-            │       ├── golden-hour.jpg
-            │       ├── jalanan-iklan.jpg
-            │       ├── masjid.jpg
-            │       ├── morning-ride.jpg
-            │       ├── pom-bensin.jpg
-            │       └── tempat-makan.jpg
-            └── scripts/render_post.py
+            └── scripts/qa_check.py
 ```
 
 ## Ekosistem Meta yang Didukung
@@ -66,7 +79,14 @@ Satu kali render JSON melalui `meta-post-renderer` menghasilkan visual universal
 | **Facebook Page** | `post_fb.txt` | Storytelling hangat komunitas Vespa, 2–4 hashtag, link GMaps clickable |
 | **WhatsApp Channel** | `post_wa_channel.txt` | Broadcast harian ringkas dengan `*bold*`, tanpa hashtag |
 
-## Daftar Skills
+## Daftar Skills & Roles
+
+### Lean Team Roles (`.agents/roles/`)
+1. **Content Manager** (`content-manager.md`) — Koordinator tunggal (satu pintu) & pemilik status `posted-history.json`.
+2. **Peneliti Dalil** (`peneliti-dalil.md`) — Validasi sumber Al-Qur'an/Hadist & anti-duplikat.
+3. **Penulis Meta** (`penulis-meta.md`) — Copywriting universal di kartu + teks native 4 platform Meta + `ig-humanizer`.
+4. **Desainer & Render** (`desainer-render.md`) — Pemilihan/rotasi tema keluarga Vespa *faceless* & render PNG `1080x1350`.
+5. **QA / Editor Manhaj** (`qa-editor-manhaj.md`) — Gatekeeper otomatis (`qa_check.py`) & checklist manhaj (auto-revisi maks. 2x).
 
 ### Skills Internal (`.agents/skills/`)
 1. **`dalil-validator`** — Memvalidasi ayat Al-Qur'an lewat API resmi (`equran.id`), merujuk `data/dalil-bank.json` (Shahih/Hasan), dan mencegah duplikasi lewat `data/posted-history.json`.
@@ -74,6 +94,7 @@ Satu kali render JSON melalui `meta-post-renderer` menghasilkan visual universal
 3. **`vespa-visual-prompt`** — Menyusun prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga Muslim *faceless* 4 orang + Vespa PX sidecar + 60% langit kosong + papan kosong opsional).
 4. **`meta-content-planner`** — Merancang konten **ad-hoc, harian (1–2 post/hari), maupun mingguan (7 hari penuh)** untuk Instagram (Feed/Reels tanpa musik), Threads, Facebook Page, dan WhatsApp Channel.
 5. **`meta-post-renderer`** — Merender PNG `1080x1350` (rotasi otomatis `"theme": "auto"` dari 6 preset tema + dukungan opsional `"place"` untuk papan nama & alamat GMaps) serta 4 file teks Meta.
+6. **`qa-editor-manhaj`** — Menjalankan cek otomatis (`qa_check.py`) pada PNG, hook ≤125 karakter, maks. 5 hashtag IG, Threads ≤500 karakter, FB ≤4 hashtag, WA Channel tanpa hashtag, dan bebas teks iklan.
 
 ### Skills Vendor GitHub (`.agents/skills.json`)
 Terintegrasi dari [`sergebulaev/instagram-skills`](https://github.com/sergebulaev/instagram-skills) (`include_only`):
@@ -99,6 +120,26 @@ Jika di sesi chat kamu menyebutkan nama tempat/masjid/UMKM atau melampirkan alam
 - `logo_avatar_ig.png` — Ikon batok lampu & stang Vespa klasik (`1:1`, *icon-only*) untuk avatar bulat.
 - `logo_full_wordmark.png` — Ikon batok Vespa klasik + wordmark `containermu` (`1:1`) untuk header/stiker/merchandise.
 
+## Otomasi Harian ke Telegram (`06.00 WIB` — Tanpa GitHub Actions)
+
+Karena tidak bergantung pada billing GitHub Actions, gunakan script portable `scripts/daily_telegram.py`:
+
+```bash
+# 1. Salin .env.example ke .env dan isi token baru + Chat ID (JANGAN commit .env)
+cp .env.example .env
+
+# 2. Uji render & QA tanpa mengirim ke Telegram
+python3 scripts/daily_telegram.py --dry-run
+
+# 3. Generate 1 konten harian & kirim PNG + caption_ig.txt ke Telegram
+python3 scripts/daily_telegram.py
+```
+
+**Contoh jadwal `cron` Linux / VPS / Termux (`06.00 WIB` = `23:00 UTC`):**
+```cron
+0 23 * * * cd /path/to/containermu && /usr/bin/python3 scripts/daily_telegram.py >> telegram.log 2>&1
+```
+
 ## Alur Kerja End-to-End
 
 ```bash
@@ -109,9 +150,12 @@ python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-quran --
 # 2. Render PNG 1080x1350 + 4 file teks Meta (IG, Threads, FB Page, WA Channel)
 python3 .agents/skills/meta-post-renderer/scripts/render_post.py \
   --input data.json \
-  --output-dir ./output/post-baru
+  --output-dir ./output/YYYY-MM-DD-slug
 
-# 3. Catat ke riwayat agar tidak duplikat & rotasi tema berlanjut
+# 3. Jalankan QA otomatis
+python3 .agents/skills/qa-editor-manhaj/scripts/qa_check.py ./output/YYYY-MM-DD-slug
+
+# 4. Catat ke riwayat agar tidak duplikat & rotasi tema berlanjut
 python3 .agents/skills/dalil-validator/scripts/dalil_registry.py log \
   --dalil-id qs-2-168 \
   --headline "Yang Halal Selalu Bikin Tenang." \

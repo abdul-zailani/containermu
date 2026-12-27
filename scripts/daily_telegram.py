@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import mimetypes
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+BANK_PATH = ROOT_DIR / "data" / "dalil-bank.json"
+HISTORY_PATH = ROOT_DIR / "data" / "posted-history.json"
+RENDER_SCRIPT = ROOT_DIR / ".agents" / "skills" / "meta-post-renderer" / "scripts" / "render_post.py"
+QA_SCRIPT = ROOT_DIR / ".agents" / "skills" / "qa-editor-manhaj" / "scripts" / "qa_check.py"
+REGISTRY_SCRIPT = ROOT_DIR / ".agents" / "skills" / "dalil-validator" / "scripts" / "dalil_registry.py"
+
+WIB = timezone(timedelta(hours=7))
+
+
+def load_dotenv(path: Path) -> None:
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def pick_dalil(requested_id: str | None) -> dict:
+    bank = json.loads(BANK_PATH.read_text(encoding="utf-8")).get("dalil", [])
+    history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")).get("posts", [])
+    used_ids = {p["dalil_id"] for p in history}
+
+    if requested_id:
+        match = next((d for d in bank if d["id"] == requested_id), None)
+        if not match:
+            raise SystemExit(f"ERROR: dalil_id '{requested_id}' tidak ditemukan di {BANK_PATH}")
+        return match
+
+    for d in bank:
+        if d["id"] not in used_ids and d.get("headline") and d.get("quote"):
+            return d
+
+    raise SystemExit(
+        "ERROR: Semua dalil siap-render di data/dalil-bank.json sudah pernah digunakan. "
+        "Tambahkan entri baru terverifikasi sebelum menjalankan lagi."
+    )
+
+
+def build_output_dir(dalil_id: str) -> Path:
+    date_str = datetime.now(WIB).strftime("%Y-%m-%d")
+    slug = re.sub(r"[^a-z0-9-]+", "-", dalil_id.lower()).strip("-")
+    base = ROOT_DIR / "output" / f"{date_str}-{slug}"
+    if not base.exists():
+        return base
+    idx = 2
+    while True:
+        cand = ROOT_DIR / "output" / f"{date_str}-{idx:02d}-{slug}"
+        if not cand.exists():
+            return cand
+        idx += 1
+
+
+def build_post_payload(dalil: dict, theme: str) -> dict:
+    headline = dalil.get("headline") or f"Pengingat {dalil['theme_tag'].title()}."
+    quote = dalil.get("quote") or dalil["translation_id"]
+    note = dalil.get("note") or "Semoga jadi pengingat ringan yang menenangkan hati hari ini."
+    hook = dalil.get("hook") or f"Pengingat ringan sebelum lanjut beraktivitas hari ini."
+    reflection = dalil.get("reflection") or note
+    cta = dalil.get("cta") or "Simpan pengingat ini untuk hari-harimu."
+
+    if dalil.get("type") == "quran":
+        body = f'Allah ﷻ berfirman:\n"{dalil["translation_id"]}"\n({dalil["source"]})'
+    else:
+        body = f'Rasulullah ﷺ bersabda:\n"{dalil["translation_id"]}"\n({dalil["source"]} — {dalil["grade"]})'
+
+    return {
+        "mode": "single",
+        "theme": theme,
+        "tag": dalil["theme_tag"],
+        "headline": headline,
+        "quote": quote,
+        "source": dalil["source"],
+        "note": note,
+        "caption": {
+            "hook": hook,
+            "body": body,
+            "reflection": reflection,
+            "cta": cta,
+        },
+    }
+
+
+def multipart_photo_request(url: str, chat_id: str, photo_path: Path, caption: str) -> dict:
+    boundary = f"----containermu-{uuid.uuid4().hex}"
+    chunks: list[bytes] = []
+
+    def add_field(name: str, value: str) -> None:
+        chunks.append(f"--{boundary}\r\n".encode())
+        chunks.append(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode())
+        chunks.append(value.encode("utf-8"))
+        chunks.append(b"\r\n")
+
+    add_field("chat_id", chat_id)
+    if caption:
+        add_field("caption", caption)
+
+    mime, _ = mimetypes.guess_type(str(photo_path))
+    mime = mime or "image/png"
+    chunks.append(f"--{boundary}\r\n".encode())
+    chunks.append(
+        f'Content-Disposition: form-data; name="photo"; filename="{photo_path.name}"\r\n'.encode()
+    )
+    chunks.append(f"Content-Type: {mime}\r\n\r\n".encode())
+    chunks.append(photo_path.read_bytes())
+    chunks.append(b"\r\n")
+    chunks.append(f"--{boundary}--\r\n".encode())
+
+    body = b"".join(chunks)
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def send_message_request(url: str, chat_id: str, text: str) -> dict:
+    payload = urllib.parse.urlencode({"chat_id": chat_id, "text": text}).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, method="POST")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def send_to_telegram(token: str, chat_id: str, photo_path: Path, caption_text: str) -> None:
+    photo_url = f"https://api.telegram.org/bot{token}/sendPhoto"
+    msg_url = f"https://api.telegram.org/bot{token}/sendMessage"
+    if len(caption_text) <= 1024:
+        res = multipart_photo_request(photo_url, chat_id, photo_path, caption_text)
+        if not res.get("ok"):
+            raise RuntimeError(f"Telegram sendPhoto gagal: {res}")
+    else:
+        res = multipart_photo_request(photo_url, chat_id, photo_path, "")
+        if not res.get("ok"):
+            raise RuntimeError(f"Telegram sendPhoto gagal: {res}")
+        res2 = send_message_request(msg_url, chat_id, caption_text)
+        if not res2.get("ok"):
+            raise RuntimeError(f"Telegram sendMessage gagal: {res2}")
+
+
+def main() -> int:
+    load_dotenv(ROOT_DIR / ".env")
+
+    parser = argparse.ArgumentParser(
+        description="Generate 1 konten @containermu (PNG 1080x1350 + caption IG) dan kirim ke Telegram"
+    )
+    parser.add_argument("--dalil-id", default=None, help="Pilih dalil_id spesifik (opsional)")
+    parser.add_argument("--theme", default="auto", help="Nama tema atau 'auto' (default)")
+    parser.add_argument("--output-dir", default=None, help="Override folder output")
+    parser.add_argument("--dry-run", action="store_true", help="Render & QA saja tanpa kirim Telegram")
+    parser.add_argument("--log", action="store_true", help="Paksa catat ke posted-history.json saat dry-run")
+    args = parser.parse_args()
+
+    dalil = pick_dalil(args.dalil_id)
+    out_dir = Path(args.output_dir) if args.output_dir else build_output_dir(dalil["id"])
+    payload = build_post_payload(dalil, args.theme)
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
+        json.dump(payload, tmp, indent=2, ensure_ascii=False)
+        tmp_path = Path(tmp.name)
+
+    try:
+        render_proc = subprocess.run(
+            [sys.executable, str(RENDER_SCRIPT), "--input", str(tmp_path), "--output-dir", str(out_dir)],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        print(render_proc.stdout.strip())
+        chosen_theme = args.theme
+        for line in render_proc.stdout.splitlines():
+            if line.startswith("Auto-rotated theme:"):
+                chosen_theme = line.split(":", 1)[1].strip()
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    qa_proc = subprocess.run(
+        [sys.executable, str(QA_SCRIPT), str(out_dir)],
+        capture_output=True,
+        text=True,
+    )
+    print(qa_proc.stdout.strip())
+    if qa_proc.returncode != 0:
+        print("ABORT: QA tidak lulus, konten tidak dikirim ke Telegram.")
+        return 1
+
+    photo_path = out_dir / "post_single.png"
+    caption_text = (out_dir / "caption_ig.txt").read_text(encoding="utf-8").strip()
+
+    if args.dry_run:
+        print(f"DRY RUN OK: {photo_path} & caption_ig.txt siap ({len(caption_text)} karakter).")
+        if args.log:
+            subprocess.run(
+                [
+                    sys.executable, str(REGISTRY_SCRIPT), "log",
+                    "--dalil-id", dalil["id"],
+                    "--headline", payload["headline"],
+                    "--format", "single",
+                    "--theme", chosen_theme,
+                    "--status", "draft",
+                ],
+                check=True,
+            )
+        return 0
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        print(
+            "ERROR: TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID wajib diset di environment atau file .env lokal.",
+            file=sys.stderr,
+        )
+        return 1
+
+    try:
+        send_to_telegram(token, chat_id, photo_path, caption_text)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace").replace(token, "[REDACTED]")
+        print(f"ERROR: Telegram HTTP {e.code}: {body}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"ERROR: {str(e).replace(token, '[REDACTED]')}", file=sys.stderr)
+        return 1
+
+    subprocess.run(
+        [
+            sys.executable, str(REGISTRY_SCRIPT), "log",
+            "--dalil-id", dalil["id"],
+            "--headline", payload["headline"],
+            "--format", "single",
+            "--theme", chosen_theme,
+            "--status", "sent-telegram",
+        ],
+        check=True,
+    )
+    print(f"SENT TO TELEGRAM: {dalil['id']} ({chosen_theme}) -> {out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

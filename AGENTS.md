@@ -42,18 +42,22 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
   - Jika user melampirkan alamat/link Google Maps, isi `place.address` dan/atau `place.gmaps_url` agar otomatis tampil sebagai `📍` di caption (di atas hashtag).
 - **Audio Feed & Reels/Video:** **Tanpa musik atau instrumen.** Gunakan **murottal Al-Qur'an** (tanpa BGM/instrumen), suara asli mesin Vespa, *ambient* jalanan, atau *voiceover* tenang. Saat merekomendasikan ayat/murottal, selalu verifikasi via `dalil_registry.py verify-quran`.
 
-## 5. Pipeline Kerja Standar (End-to-End)
+## 5. Lean Team & Pipeline Kerja Standar (End-to-End)
 
-- **Frekuensi Fleksibel:** `@containermu` tidak dibatasi jadwal mingguan. Dukung 3 mode: **Ad-hoc (Default)** — langsung buat 1 postingan sesuai permintaan/momen/lokasi hari itu; **Harian** — 1–2 postingan per hari dengan rotasi tema otomatis; **Mingguan** — batch rencana 7 hari penuh.
+- **Satu Pintu lewat Content Manager:** Owner cukup memberi tugas ke Content Manager (agent utama), yang mengorkestrasi 4 karyawan spesialis di `.agents/roles/` (`content-manager.md`, `peneliti-dalil.md`, `penulis-meta.md`, `desainer-render.md`, `qa-editor-manhaj.md`). Mode ad-hoc/harian dijalankan langsung berurutan; mode batch besar boleh didelegasikan ke subagent per role.
+- **Frekuensi Fleksibel:** `@containermu` tidak dibatasi jadwal mingguan. Dukung 3 mode: **Ad-hoc (Default)** — langsung buat 1 postingan sesuai permintaan/momen/lokasi hari itu; **Harian** — 1–2 postingan per hari dengan rotasi tema otomatis (tersedia `scripts/daily_telegram.py` untuk pengiriman harian ke Telegram tanpa GitHub Actions); **Mingguan** — batch rencana 7 hari penuh.
 - **Konvensi Output:** Simpan setiap postingan ke `output/YYYY-MM-DD-<slug>/` (jika lebih dari 1 post di hari yang sama, gunakan `output/YYYY-MM-DD-02-<slug>/`).
 
-1. **`dalil-validator`** — Cek validitas sumber (API Al-Qur'an / `data/dalil-bank.json`) dan pastikan bebas duplikat di `data/posted-history.json`.
-2. **`hadist-quote-generator`** *(+ `ig-carousel-planner` / `ig-hook-extractor` bila perlu)* — Susun headline, kutipan inti, kerangka slide, dan draf teks 4 platform Meta.
-3. **`ig-humanizer`** — Haluskan draf agar tidak terasa kaku seperti AI (**tanpa** mengubah lafaz/terjemahan dalil & nomor hadist).
-4. **`meta-post-renderer`** — Render PNG `1080x1350` (`"theme": "auto"` + `"place"` opsional) beserta `caption_ig.txt`, `post_threads.txt`, `post_fb.txt`, dan `post_wa_channel.txt`.
-5. **`dalil_registry.py log`** — Catat `dalil_id`, `headline`, `format`, `theme`, dan `status` ke `data/posted-history.json`.
+1. **Peneliti Dalil (`dalil-validator`)** — Cek validitas sumber (API Al-Qur'an / `data/dalil-bank.json`) dan pastikan bebas duplikat di `data/posted-history.json`.
+2. **Penulis Meta (`hadist-quote-generator` + `ig-carousel-planner` / `ig-hook-extractor` + `ig-humanizer`)** — Susun headline universal, catatan kartu, & draf teks 4 platform Meta yang alami (**tanpa** mengubah lafaz/terjemahan dalil & nomor hadist).
+3. **Desainer & Render (`vespa-visual-prompt` + `meta-post-renderer`)** — Render PNG `1080x1350` (`"theme": "auto"` + `"place"` opsional) beserta `caption_ig.txt`, `post_threads.txt`, `post_fb.txt`, dan `post_wa_channel.txt`, lalu inspeksi visual PNG.
+4. **QA / Editor Manhaj (`qa-editor-manhaj` + `qa_check.py`)** — Gatekeeper terakhir. Jika `REVISI`, role terkait melakukan **auto-revisi maks. 2x** sebelum Content Manager berhenti & melapor ke Owner.
+5. **Content Manager (`dalil_registry.py log` / `mark-posted`)** — Catat `dalil_id`, `headline`, `format`, `theme`, dan `status` ke `data/posted-history.json` setelah QA **LULUS**.
 
-## 6. Daftar Workspace Skills
+## 6. Daftar Workspace Skills & Roles
+
+### Roles (`.agents/roles/`)
+- `content-manager.md` · `peneliti-dalil.md` · `penulis-meta.md` · `desainer-render.md` · `qa-editor-manhaj.md`
 
 ### Skills Internal (`.agents/skills/`)
 - `dalil-validator`: Validasi sumber Al-Qur'an/hadist Shahih/Hasan & anti-duplikat (`data/posted-history.json`).
@@ -61,6 +65,10 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - `vespa-visual-prompt`: Prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga *faceless* + Vespa sidecar).
 - `meta-content-planner`: Perencana konten **ad-hoc, harian, & mingguan (7 hari)** untuk IG, Threads, FB Page, & WA Channel (tanpa musik).
 - `meta-post-renderer`: Renderer PNG `1080x1350` (6 tema + rotasi otomatis + papan polos opsional) & 4 file teks Meta.
+- `qa-editor-manhaj`: Gatekeeper QA otomatis (`qa_check.py`) & checklist editor manhaj.
+
+### Tooling Harian Portable (`scripts/`)
+- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json`, render PNG + teks Meta, jalankan QA, dan kirim `post_single.png` + `caption_ig.txt` ke Telegram Bot (wajib pakai env/`.env` lokal — **jangan** simpan token di Git).
 
 ### Skills Vendor GitHub (`.agents/skills.json` → `vendor/skills/instagram-skills/skills`)
 Diaktifkan lewat `include_only` dari `sergebulaev/instagram-skills` (MIT):
