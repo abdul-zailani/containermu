@@ -27,31 +27,31 @@ SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan", "masjid"}
 HASHTAG_BANKS = {
     "ADAB DI JALAN": [
         "#containermu", "#adabdijalan", "#vespasunnah",
-        "#hadistshahih", "#vespaindonesia", "#sunmorivespa"
+        "#hadistshahih", "#vespaindonesia"
     ],
     "REZEKI HALAL": [
         "#containermu", "#rezekihalal", "#vespasunnah",
-        "#vespakeluarga", "#adabmuslim", "#pengingatdiri"
+        "#hadistshahih", "#pengingatdiri"
     ],
     "ISTIQOMAH": [
         "#containermu", "#istiqomah", "#vespasunnah",
-        "#hadistshahih", "#vespaindonesia", "#pengingatdiri"
+        "#hadistshahih", "#pengingatdiri"
     ],
     "DOA SAFAR": [
         "#containermu", "#doasafar", "#vespasunnah",
-        "#touringvespa", "#hadistshahih", "#vespakeluarga"
+        "#hadistshahih", "#vespaindonesia"
     ],
     "SHALAT BERJAMAAH": [
         "#containermu", "#shalatberjamaah", "#vespasunnah",
-        "#hadistshahih", "#pengingatdiri", "#masjid"
+        "#hadistshahih", "#pengingatdiri"
     ],
     "QANA'AH": [
         "#containermu", "#qanaah", "#vespasunnah",
-        "#hadistshahih", "#vespaindonesia", "#pengingatdiri"
+        "#hadistshahih", "#pengingatdiri"
     ],
     "DEFAULT": [
         "#containermu", "#vespasunnah", "#hadistshahih",
-        "#vespaindonesia", "#pengingatdiri", "#sunnahharian"
+        "#vespaindonesia", "#pengingatdiri"
     ],
 }
 
@@ -166,9 +166,9 @@ def build_ig_caption(data: dict) -> str | None:
         parts.append(loc_line)
 
     hashtags = get_hashtags(data, cap)
-    if len(hashtags) > 8:
-        print(f"WARNING: Jumlah hashtag IG ({len(hashtags)}) > 8, dipangkas ke 8 agar tetap clean.")
-        hashtags = hashtags[:8]
+    if len(hashtags) > 5:
+        print(f"WARNING: Jumlah hashtag IG ({len(hashtags)}) > 5, dipangkas ke 5 agar tetap clean.")
+        hashtags = hashtags[:5]
     if hashtags:
         parts.append(" ".join(hashtags))
 

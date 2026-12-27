@@ -60,7 +60,7 @@ Satu kali render JSON melalui `meta-post-renderer` menghasilkan visual universal
 
 | Platform | File Output | Optimasi Format |
 | :--- | :--- | :--- |
-| **Instagram** | `caption_ig.txt` | Hook ≤125 karakter, spasi rapi, `📍` opsional, 5–8 hashtag |
+| **Instagram** | `caption_ig.txt` | Hook ≤125 karakter, spasi rapi, `📍` opsional, maks. 5 hashtag |
 | **Threads** | `post_threads.txt` | Gaya ngobrol Gen Z/Alpha ringkas **≤500 karakter**, tanpa *hashtag wall* |
 | **Facebook Page** | `post_fb.txt` | Storytelling hangat komunitas Vespa, 2–4 hashtag, link GMaps clickable |
 | **WhatsApp Channel** | `post_wa_channel.txt` | Broadcast harian ringkas dengan `*bold*`, tanpa hashtag |

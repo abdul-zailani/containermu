@@ -23,7 +23,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Gaya Utama:** Bahasa Indonesia **kasual, hangat, to-the-point, dan mudah dipindai** (ramah Gen Z & Alpha) tanpa mengurangi adab ilmu syar'i.
 - **Universal di Kartu, Spesifik di Caption:** Teks pada gambar (`headline`, `quote`, `note`) dan `hook` harus bersifat **universal & *timeless*** (misal: *"saat adzan memanggil"*, bukan hanya *"adzan Dzuhur"*). Cerita momen spesifik hari itu (singgah shalat Dzuhur, tempat tertentu, dll.) diletakkan di paragraf isi caption.
 - **Adaptasi 4 Platform Meta** (dihasilkan otomatis oleh `meta-post-renderer`):
-  - **Instagram (`caption_ig.txt`):** Hook ≤125 karakter, spasi rapi, dalil + takhrij, refleksi ringan, 5–8 hashtag.
+  - **Instagram (`caption_ig.txt`):** Hook ≤125 karakter, spasi rapi, dalil + takhrij, refleksi ringan, maks. 5 hashtag.
   - **Threads (`post_threads.txt`):** Nada ngobrol ringkas **≤500 karakter**, tanpa *hashtag wall*.
   - **Facebook Page (`post_fb.txt`):** Storytelling lebih hangat untuk komunitas Vespa, 2–4 hashtag, link GMaps clickable (bila dilampirkan user).
   - **WhatsApp Channel (`post_wa_channel.txt`):** Format broadcast harian ringkas dengan `*bold*`, tanpa hashtag.

@@ -35,7 +35,7 @@ Gunakan skill vendor berikut bila diperlukan (tunduk pada aturan `AGENTS.md` dan
 3. **Aturan Khusus Tiap Platform Meta:**
    - **Instagram (Feed 4:5, Carousel, Reels):**
      - **Tanpa musik atau instrumen** — untuk Feed & Reels gunakan **murottal Al-Qur'an** (tanpa BGM/instrumen), suara asli mesin Vespa, *ambient* jalanan/angin, atau *voiceover* narasi tenang.
-     - Hook caption ≤125 karakter; 5–8 hashtag relevan.
+     - Hook caption ≤125 karakter; maks. 5 hashtag relevan.
    - **Threads:**
      - Nada ngobrol santai khas Gen Z/Alpha, ringkas **≤500 karakter** + gambar 4:5 opsional, tanpa *hashtag wall*.
    - **Facebook Page:**

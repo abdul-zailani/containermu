@@ -23,7 +23,7 @@ Tersedia 6 preset ilustrasi keluarga Vespa (*faceless*) dengan papan nama **polo
 ## Output Lintas Ekosistem Meta
 
 Jika JSON menyertakan blok `"caption"`, script otomatis membuat 4 file teks siap copy-paste di `--output-dir`:
-- `caption_ig.txt` — Hook ≤125 karakter (diperingatkan jika melebihi), isi, refleksi, CTA, `📍` opsional, dan 5–8 hashtag.
+- `caption_ig.txt` — Hook ≤125 karakter (diperingatkan jika melebihi), isi, refleksi, CTA, `📍` opsional, dan maks. 5 hashtag.
 - `post_threads.txt` — Gaya ngobrol Gen Z/Alpha ringkas **≤500 karakter** tanpa *hashtag wall* (bisa di-override lewat field `"threads"`).
 - `post_fb.txt` — Storytelling lebih hangat untuk komunitas Vespa Facebook, `📍` + link GMaps clickable opsional, 2–4 hashtag (bisa di-override lewat field `"facebook"`).
 - `post_wa_channel.txt` — Format broadcast WhatsApp Channel (`*bold*`), tanpa hashtag (bisa di-override lewat field `"whatsapp"`).

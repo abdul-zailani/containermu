@@ -18,7 +18,7 @@
 
 | Platform | Gaya & Panjang | Hashtag | Media & Catatan |
 | :--- | :--- | :--- | :--- |
-| **Instagram** | Hook ≤125 karakter, spasi rapi, refleksi ringan | 5–8 hashtag | PNG `1080x1350` (4:5), Carousel, atau Reels **tanpa musik** |
+| **Instagram** | Hook ≤125 karakter, spasi rapi, refleksi ringan | maks. 5 hashtag | PNG `1080x1350` (4:5), Carousel, atau Reels **tanpa musik** |
 | **Threads** | Gaya ngobrol Gen Z/Alpha, ringkas **≤500 karakter** | Tanpa hashtag wall | Teks + PNG `1080x1350` (4:5) |
 | **Facebook Page** | Hangat & *storytelling* untuk komunitas Vespa | 2–4 hashtag | PNG `1080x1350` + link GMaps clickable (bila dilampirkan user) |
 | **WhatsApp Channel** | Broadcast harian singkat dengan format `*bold*` | Tanpa hashtag | Teks + PNG `1080x1350` |
