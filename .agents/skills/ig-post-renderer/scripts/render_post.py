@@ -17,11 +17,12 @@ ROTATION_ORDER = [
     "jalanan-iklan",
     "pom-bensin",
     "tempat-makan",
+    "masjid",
     "morning-ride",
     "golden-hour",
 ]
 
-SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan"}
+SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan", "masjid"}
 
 HASHTAG_BANKS = {
     "ADAB DI JALAN": [
@@ -84,11 +85,15 @@ def to_data_uri(path_obj: Path) -> str:
     return f"data:{mime};base64,{b64}"
 
 
-def build_signboard_html(theme_name: str, umkm: dict | None) -> str:
-    if not umkm or theme_name not in SIGNBOARD_THEMES:
+def get_place_data(data: dict) -> dict | None:
+    return data.get("place") or data.get("umkm")
+
+
+def build_signboard_html(theme_name: str, place: dict | None) -> str:
+    if not place or not place.get("name") or theme_name not in SIGNBOARD_THEMES:
         return ""
-    name = html.escape(umkm.get("name", ""))
-    promo = html.escape(umkm.get("promo", ""))
+    name = html.escape(place["name"])
+    promo = html.escape(place.get("promo", ""))
     promo_html = f'<div class="sign-promo">{promo}</div>' if promo else ""
     return f"""
     <div class="in-scene-sign sign-{theme_name}">
@@ -130,6 +135,15 @@ def build_caption(data: dict) -> str | None:
     if cap.get("cta"):
         parts.append(cap["cta"].strip())
 
+    place = get_place_data(data)
+    if place and (place.get("address") or place.get("gmaps_url")):
+        loc_title = place.get("name", "").strip()
+        addr = place.get("address", "").strip()
+        loc_line = f"📍 {loc_title} — {addr}" if (loc_title and addr) else f"📍 {loc_title or addr}"
+        if place.get("gmaps_url"):
+            loc_line += f"\n{place['gmaps_url'].strip()}"
+        parts.append(loc_line)
+
     hashtags = cap.get("hashtags")
     if not hashtags:
         tag_key = data.get("tag", "").upper()
@@ -149,7 +163,7 @@ def build_single(data: dict) -> str:
     replacements = {
         "{{TAG}}": html.escape(data.get("tag", "PENGINGAT HARIAN")),
         "{{IMAGE_SRC}}": img_uri,
-        "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, data.get("umkm")),
+        "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, get_place_data(data)),
         "{{HEADLINE}}": html.escape(data["headline"]),
         "{{QUOTE}}": html.escape(data["quote"]),
         "{{SOURCE}}": html.escape(data["source"]),
@@ -160,13 +174,13 @@ def build_single(data: dict) -> str:
     return template
 
 
-def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_umkm: dict | None) -> str:
+def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place: dict | None) -> str:
     template = (ASSETS_DIR / "carousel_slide.html").read_text(encoding="utf-8")
     slide_type = slide.get("type", "content")
     img_path, theme_name = resolve_image_and_theme(slide, default_theme=default_theme)
     img_uri = to_data_uri(img_path)
-    umkm_data = slide.get("umkm") or global_umkm
-    signboard_html = build_signboard_html(theme_name, umkm_data)
+    place_data = get_place_data(slide) or global_place
+    signboard_html = build_signboard_html(theme_name, place_data)
 
     if slide_type == "cover":
         body_html = f"""
@@ -224,9 +238,9 @@ def main() -> None:
         if default_theme == "auto":
             default_theme = pick_next_theme()
             print(f"Auto-rotated carousel theme: {default_theme}")
-        global_umkm = data.get("umkm")
+        global_place = get_place_data(data)
         for idx, slide in enumerate(data.get("slides", []), start=1):
-            html_str = build_carousel_slide(tag, default_theme, slide, global_umkm)
+            html_str = build_carousel_slide(tag, default_theme, slide, global_place)
             out_file = out_dir / f"slide_{idx:02d}.png"
             render_html_to_png(html_str, out_file)
             print(f"Rendered: {out_file}")
