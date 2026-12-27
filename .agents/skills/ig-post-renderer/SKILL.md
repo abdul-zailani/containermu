@@ -1,11 +1,19 @@
 ---
 name: ig-post-renderer
-description: Merender desain poster Instagram 4:5 (1080x1350 PNG) bergaya Clean Minimalist Editorial untuk @containermu menggunakan template HTML/CSS dan Playwright. Mendukung Single Quote Card dan Carousel.
+description: Merender desain poster Instagram 4:5 (1080x1350 PNG) bergaya Full-Bleed Scene + Clean Glass Card dengan ilustrasi signature keluarga Vespa tanpa wajah untuk @containermu.
 ---
 
 # IG Post Renderer (`@containermu`)
 
-Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasio `4:5`) bergaya **Clean Minimalist Editorial** yang mudah dibaca di feed IG oleh Gen Z dan Gen Alpha.
+Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasio `4:5`) secara **plug-and-play** menggunakan preset background ilustrasi keluarga naik Vespa sidecar (*faceless*).
+
+## Preset Background Plug-and-Play
+
+Tersedia di [assets/themes/](./assets/themes/):
+- `"golden-hour"` — Ilustrasi keluarga naik Vespa sidecar di suasana senja keemasan hangat.
+- `"morning-ride"` — Ilustrasi keluarga naik Vespa sidecar di suasana pagi sejuk cerah.
+
+*(Opsional: gunakan `"image_path"` jika ingin memakai gambar custom).*
 
 ## Aset & Script
 
@@ -15,18 +23,18 @@ Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasi
 
 ## Cara Menggunakan
 
-1. **Siapkan data JSON** sesuai format di bawah ini:
+1. **Siapkan data JSON** (cukup pilih `"theme"`):
 
    **Untuk Single Quote Card (`mode: "single"`):**
    ```json
    {
      "mode": "single",
-     "tag": "REZEKI HALAL",
-     "image_path": "/path/ke/foto-vespa.png",
-     "headline": "Yang Halal Selalu Bikin Tenang.",
-     "quote": "Wahai manusia, makanlah dari makanan yang halal lagi baik yang terdapat di bumi.",
-     "source": "QS. Al-Baqarah: 168",
-     "note": "Motor boleh sederhana, yang penting sumbernya berkah."
+     "theme": "golden-hour",
+     "tag": "ADAB DI JALAN",
+     "headline": "Tenang di Jalan, Berkah di Tujuan.",
+     "quote": "Menyingkirkan gangguan dari jalan adalah bagian dari cabang keimanan.",
+     "source": "HR. Muslim no. 35",
+     "note": "Pelan bukan berarti tertinggal. Jaga adab, jaga lisan, dan hargai sesama."
    }
    ```
 
@@ -34,11 +42,11 @@ Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasi
    ```json
    {
      "mode": "carousel",
+     "theme": "morning-ride",
      "tag": "ADAB DI JALAN",
      "slides": [
        {
          "type": "cover",
-         "image_path": "/path/ke/foto-vespa.png",
          "headline": "3 Adab Riding Biar Perjalanan Berkah.",
          "subtitle": "Geser pelan-pelan →"
        },
@@ -67,4 +75,4 @@ Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasi
    ```
 
 3. **Verifikasi Hasil:**
-   - Buka PNG hasil render menggunakan `view_file` untuk memastikan teks tidak terpotong, kontras jelas, dan *whitespace* tetap lega.
+   - Buka PNG hasil render menggunakan `view_file` untuk memastikan teks tidak menutupi karakter keluarga/Vespa dan kontras kartu tetap bersih.

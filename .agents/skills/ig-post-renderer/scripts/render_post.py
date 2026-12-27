@@ -9,14 +9,28 @@ from playwright.sync_api import sync_playwright
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = SKILL_DIR / "assets"
+THEMES_DIR = ASSETS_DIR / "themes"
 
 
-def to_data_uri(path_str: str) -> str:
-    p = Path(path_str).expanduser().resolve()
-    mime, _ = mimetypes.guess_type(str(p))
+def resolve_image_path(data: dict, default_theme: str = "golden-hour") -> Path:
+    if data.get("image_path"):
+        return Path(data["image_path"]).expanduser().resolve()
+    theme_name = data.get("theme", default_theme)
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        candidate = THEMES_DIR / f"{theme_name}{ext}"
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        f"Theme '{theme_name}' tidak ditemukan di {THEMES_DIR}. "
+        f"Gunakan 'golden-hour', 'morning-ride', atau isi 'image_path'."
+    )
+
+
+def to_data_uri(path_obj: Path) -> str:
+    mime, _ = mimetypes.guess_type(str(path_obj))
     if not mime:
         mime = "image/png"
-    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+    b64 = base64.b64encode(path_obj.read_bytes()).decode("ascii")
     return f"data:{mime};base64,{b64}"
 
 
@@ -32,9 +46,10 @@ def render_html_to_png(html_content: str, output_path: Path) -> None:
 
 def build_single(data: dict) -> str:
     template = (ASSETS_DIR / "single_quote.html").read_text(encoding="utf-8")
+    img_uri = to_data_uri(resolve_image_path(data))
     replacements = {
         "{{TAG}}": html.escape(data.get("tag", "PENGINGAT HARIAN")),
-        "{{IMAGE_SRC}}": to_data_uri(data["image_path"]),
+        "{{IMAGE_SRC}}": img_uri,
         "{{HEADLINE}}": html.escape(data["headline"]),
         "{{QUOTE}}": html.escape(data["quote"]),
         "{{SOURCE}}": html.escape(data["source"]),
@@ -45,15 +60,13 @@ def build_single(data: dict) -> str:
     return template
 
 
-def build_carousel_slide(tag: str, slide: dict) -> str:
+def build_carousel_slide(tag: str, default_theme: str, slide: dict) -> str:
     template = (ASSETS_DIR / "carousel_slide.html").read_text(encoding="utf-8")
     slide_type = slide.get("type", "content")
+    img_uri = to_data_uri(resolve_image_path(slide, default_theme=default_theme))
 
     if slide_type == "cover":
         body_html = f"""
-        <div class="image-frame">
-          <img src="{to_data_uri(slide['image_path'])}" alt="Vespa cover" />
-        </div>
         <h1 class="headline">{html.escape(slide['headline'])}</h1>
         <p class="subtitle">{html.escape(slide.get('subtitle', 'Geser pelan-pelan →'))}</p>
         """
@@ -80,6 +93,7 @@ def build_carousel_slide(tag: str, slide: dict) -> str:
 
     return (
         template.replace("{{TAG}}", html.escape(tag))
+        .replace("{{IMAGE_SRC}}", img_uri)
         .replace("{{BODY_HTML}}", body_html)
         .replace("{{FOOTER_RIGHT}}", footer_right)
     )
@@ -102,8 +116,9 @@ def main() -> None:
         print(f"Rendered: {out_file}")
     elif mode == "carousel":
         tag = data.get("tag", "CATATAN PERJALANAN")
+        default_theme = data.get("theme", "golden-hour")
         for idx, slide in enumerate(data.get("slides", []), start=1):
-            html_str = build_carousel_slide(tag, slide)
+            html_str = build_carousel_slide(tag, default_theme, slide)
             out_file = out_dir / f"slide_{idx:02d}.png"
             render_html_to_png(html_str, out_file)
             print(f"Rendered: {out_file}")
