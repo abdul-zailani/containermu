@@ -1,15 +1,15 @@
 ---
 name: meta-content-planner
-description: Menyusun rencana konten mingguan lintas ekosistem Meta (Instagram, Threads, Facebook Page, WhatsApp Channel), ide hook Reels POV riding tanpa musik, dan kurasi hashtag untuk @containermu.
+description: Merencanakan dan memproduksi konten ad-hoc, harian (1–2 post/hari), maupun jadwal mingguan 7 hari penuh lintas ekosistem Meta (Instagram, Threads, Facebook Page, WhatsApp Channel) dengan audio tanpa musik untuk @containermu.
 ---
 
 # Meta Content Planner (`@containermu`)
 
-Gunakan skill ini saat user meminta jadwal konten mingguan/bulanan, ide Reels, rencana distribusi lintas platform Meta (**Instagram, Threads, Facebook Page, dan WhatsApp Channel**), atau strategi pertumbuhan akun `@containermu`.
+Gunakan skill ini saat user meminta pembuatan konten **ad-hoc** (sesuai momen/lokasi/topik tertentu), **harian** (1–2 postingan/hari), atau **jadwal mingguan 7 hari penuh** lintas ekosistem Meta (**Instagram, Threads, Facebook Page, dan WhatsApp Channel**).
 
 ## Referensi Wajib
 
-Baca pilar konten, ritme mingguan, dan adaptasi tiap platform Meta di [content-pillars.md](./references/content-pillars.md).
+Baca pilar konten, ritme harian 7 hari, dan adaptasi tiap platform Meta di [content-pillars.md](./references/content-pillars.md).
 
 ## Kolaborasi dengan Skill Vendor (`vendor/skills/instagram-skills`)
 
@@ -21,8 +21,10 @@ Gunakan skill vendor berikut bila diperlukan (tunduk pada aturan `AGENTS.md` dan
 
 ## Prosedur Eksekusi
 
-1. **Tentukan Periode & Frekuensi:**
-   - Default jika tidak disebutkan: **Rencana 1 Minggu (4–5 konten inti)** yang didistribusikan secara native ke **Instagram, Threads, Facebook Page, dan WhatsApp Channel**.
+1. **Pilih Mode Frekuensi (Tidak Terbatas Seminggu Sekali):**
+   - **Mode Ad-hoc *(Default saat user menyebut topik/tempat/momen)*:** Langsung eksekusi 1 konten siap render (`dalil-validator` → `hadist-quote-generator` → `meta-post-renderer`) dan simpan ke `output/YYYY-MM-DD-<slug>/` (jika >1 post di hari yang sama, gunakan `output/YYYY-MM-DD-02-<slug>/`).
+   - **Mode Harian *(saat user minta "postingan hari ini" / rutin harian)*:** Buat 1–2 konten per hari memakai `"theme": "auto"` agar 6 tema bergantian terus tanpa monoton.
+   - **Mode Mingguan *(saat user minta rencana/batch 1 minggu)*:** Susun jadwal **7 hari penuh** (Senin–Ahad) lintas IG, Threads, Facebook Page, dan WhatsApp Channel.
 
 2. **Pastikan Keseimbangan Pilar Konten & Tema Visual:**
    - Distribusikan tema secara merata antara:
@@ -44,5 +46,6 @@ Gunakan skill vendor berikut bila diperlukan (tunduk pada aturan `AGENTS.md` dan
      - Format broadcast ringkas dengan penekanan `*bold*`, **tanpa hashtag**.
 
 4. **Output Terstruktur:**
-   - Sajikan dalam bentuk tabel jadwal mingguan (`Hari`, `Pilar & Tema`, `Instagram`, `Threads`, `Facebook Page`, `WhatsApp Channel`, `Dalil`, `Audio/Visual`).
-   - Pastikan seluruh dalil sudah direncanakan untuk dicek via `dalil-validator` (anti-duplikat & Shahih/Hasan).
+   - Untuk mode **Ad-hoc / Harian**: langsung simpan hasil render PNG + 4 file teks Meta ke `output/YYYY-MM-DD-<slug>/` dan catat di `data/posted-history.json`.
+   - Untuk mode **Mingguan (7 Hari)**: sajikan dalam tabel jadwal (`Hari`, `Pilar & Tema`, `Instagram`, `Threads`, `Facebook Page`, `WhatsApp Channel`, `Dalil`, `Audio/Visual`).
+   - Pastikan seluruh dalil sudah dicek via `dalil-validator` (anti-duplikat & Shahih/Hasan).

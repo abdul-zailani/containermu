@@ -20,7 +20,8 @@ containermu/
 │   └── posted-history.json                    # Riwayat postingan (anti-duplikat & rotasi tema)
 ├── output/
 │   ├── batch-01/                              # Contoh batch konten perdana (siap upload)
-│   └── preview-umkm/                          # Preview polos kosong 4 tema berpapan
+│   ├── preview-umkm/                          # Preview polos kosong 4 tema berpapan
+│   └── YYYY-MM-DD-<slug>/                     # Output harian / ad-hoc (mis. -02- jika >1 post/hari)
 ├── vendor/
 │   └── skills/
 │       └── instagram-skills/                  # Vendored sergebulaev/instagram-skills (MIT)
@@ -36,7 +37,7 @@ containermu/
         ├── vespa-visual-prompt/               # Prompt tema baru keluarga Vespa faceless
         │   ├── SKILL.md
         │   └── references/visual-guidelines.md
-        ├── meta-content-planner/              # Rencana konten mingguan IG, Threads, FB, WA Channel
+        ├── meta-content-planner/              # Perencana konten ad-hoc, harian, & mingguan (7 hari)
         │   ├── SKILL.md
         │   └── references/content-pillars.md
         └── meta-post-renderer/                # Renderer PNG 1080x1350 + 4 file teks Meta
@@ -71,7 +72,7 @@ Satu kali render JSON melalui `meta-post-renderer` menghasilkan visual universal
 1. **`dalil-validator`** — Memvalidasi ayat Al-Qur'an lewat API resmi (`equran.id`), merujuk `data/dalil-bank.json` (Shahih/Hasan), dan mencegah duplikasi lewat `data/posted-history.json`.
 2. **`hadist-quote-generator`** — Meracik headline, kutipan hadist, refleksi sunnah, dan copywriting ramah Gen Z/Alpha untuk 4 platform Meta.
 3. **`vespa-visual-prompt`** — Menyusun prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga Muslim *faceless* 4 orang + Vespa PX sidecar + 60% langit kosong + papan kosong opsional).
-4. **`meta-content-planner`** — Merancang jadwal konten mingguan terpadu untuk Instagram (termasuk Reels tanpa musik), Threads, Facebook Page, dan WhatsApp Channel.
+4. **`meta-content-planner`** — Merancang konten **ad-hoc, harian (1–2 post/hari), maupun mingguan (7 hari penuh)** untuk Instagram (Feed/Reels tanpa musik), Threads, Facebook Page, dan WhatsApp Channel.
 5. **`meta-post-renderer`** — Merender PNG `1080x1350` (rotasi otomatis `"theme": "auto"` dari 6 preset tema + dukungan opsional `"place"` untuk papan nama & alamat GMaps) serta 4 file teks Meta.
 
 ### Skills Vendor GitHub (`.agents/skills.json`)

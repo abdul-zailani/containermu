@@ -44,6 +44,9 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 
 ## 5. Pipeline Kerja Standar (End-to-End)
 
+- **Frekuensi Fleksibel:** `@containermu` tidak dibatasi jadwal mingguan. Dukung 3 mode: **Ad-hoc (Default)** — langsung buat 1 postingan sesuai permintaan/momen/lokasi hari itu; **Harian** — 1–2 postingan per hari dengan rotasi tema otomatis; **Mingguan** — batch rencana 7 hari penuh.
+- **Konvensi Output:** Simpan setiap postingan ke `output/YYYY-MM-DD-<slug>/` (jika lebih dari 1 post di hari yang sama, gunakan `output/YYYY-MM-DD-02-<slug>/`).
+
 1. **`dalil-validator`** — Cek validitas sumber (API Al-Qur'an / `data/dalil-bank.json`) dan pastikan bebas duplikat di `data/posted-history.json`.
 2. **`hadist-quote-generator`** *(+ `ig-carousel-planner` / `ig-hook-extractor` bila perlu)* — Susun headline, kutipan inti, kerangka slide, dan draf teks 4 platform Meta.
 3. **`ig-humanizer`** — Haluskan draf agar tidak terasa kaku seperti AI (**tanpa** mengubah lafaz/terjemahan dalil & nomor hadist).
@@ -56,7 +59,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - `dalil-validator`: Validasi sumber Al-Qur'an/hadist Shahih/Hasan & anti-duplikat (`data/posted-history.json`).
 - `hadist-quote-generator`: Racik hadist shahih, refleksi sunnah, & copywriting lintas platform Meta.
 - `vespa-visual-prompt`: Prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga *faceless* + Vespa sidecar).
-- `meta-content-planner`: Jadwal konten mingguan untuk IG, Threads, FB Page, & WA Channel (Reels tanpa musik).
+- `meta-content-planner`: Perencana konten **ad-hoc, harian, & mingguan (7 hari)** untuk IG, Threads, FB Page, & WA Channel (tanpa musik).
 - `meta-post-renderer`: Renderer PNG `1080x1350` (6 tema + rotasi otomatis + papan polos opsional) & 4 file teks Meta.
 
 ### Skills Vendor GitHub (`.agents/skills.json` → `vendor/skills/instagram-skills/skills`)
