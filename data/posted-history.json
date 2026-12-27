@@ -47,8 +47,9 @@
       "headline": "Kaya Itu Soal Hati yang Cukup.",
       "format": "single",
       "theme": "morning-ride",
-      "status": "sent-telegram",
-      "created_at": "2026-12-27T11:36:53Z"
+      "status": "posted",
+      "created_at": "2026-12-27T11:36:53Z",
+      "posted_at": "2026-12-27T12:19:26Z"
     }
   ]
 }
