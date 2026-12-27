@@ -21,6 +21,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 ## 3. Gaya Bahasa & Aturan Lintas Platform Meta
 
 - **Gaya Utama:** Bahasa Indonesia **kasual, hangat, to-the-point, dan mudah dipindai** (ramah Gen Z & Alpha) tanpa mengurangi adab ilmu syar'i.
+- **Universal di Kartu, Spesifik di Caption:** Teks pada gambar (`headline`, `quote`, `note`) dan `hook` harus bersifat **universal & *timeless*** (misal: *"saat adzan memanggil"*, bukan hanya *"adzan Dzuhur"*). Cerita momen spesifik hari itu (singgah shalat Dzuhur, tempat tertentu, dll.) diletakkan di paragraf isi caption.
 - **Adaptasi 4 Platform Meta** (dihasilkan otomatis oleh `meta-post-renderer`):
   - **Instagram (`caption_ig.txt`):** Hook ≤125 karakter, spasi rapi, dalil + takhrij, refleksi ringan, 5–8 hashtag.
   - **Threads (`post_threads.txt`):** Nada ngobrol ringkas **≤500 karakter**, tanpa *hashtag wall*.
@@ -39,7 +40,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
   - Semua template default dibiarkan **polos kosong**.
   - Jika user menyebutkan nama tempat/masjid/UMKM di sesi chat, isi blok opsional `"place"` (`name`, opsional `promo`). Teks tempat/promo hanya tampil **di dalam papan ilustrasi** — **jangan** menaruh teks promosi iklan di dalam caption.
   - Jika user melampirkan alamat/link Google Maps, isi `place.address` dan/atau `place.gmaps_url` agar otomatis tampil sebagai `📍` di caption (di atas hashtag).
-- **Audio Reels/Video:** **Tanpa musik atau instrumen.** Gunakan suara asli mesin Vespa, *ambient* jalanan, atau *voiceover* tenang.
+- **Audio Feed & Reels/Video:** **Tanpa musik atau instrumen.** Gunakan **murottal Al-Qur'an** (tanpa BGM/instrumen), suara asli mesin Vespa, *ambient* jalanan, atau *voiceover* tenang. Saat merekomendasikan ayat/murottal, selalu verifikasi via `dalil_registry.py verify-quran`.
 
 ## 5. Pipeline Kerja Standar (End-to-End)
 

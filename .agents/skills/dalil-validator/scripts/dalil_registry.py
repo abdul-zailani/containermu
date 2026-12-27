@@ -83,6 +83,26 @@ def cmd_log(args) -> int:
     return 0
 
 
+def cmd_mark_posted(args) -> int:
+    history = load_json(HISTORY_PATH, {"posts": []})
+    updated = False
+    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for post in reversed(history.get("posts", [])):
+        if post.get("dalil_id") == args.dalil_id:
+            post["status"] = "posted"
+            post["posted_at"] = now_str
+            if args.audio:
+                post["audio"] = args.audio
+            updated = True
+            break
+    if not updated:
+        print(f"ERROR: '{args.dalil_id}' tidak ditemukan di {HISTORY_PATH}.")
+        return 1
+    save_json(HISTORY_PATH, history)
+    print(f"Marked posted: {args.dalil_id} -> {HISTORY_PATH}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Dalil validator & anti-duplicate registry")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -106,6 +126,11 @@ def main() -> int:
     p_log.add_argument("--theme", default="golden-hour")
     p_log.add_argument("--status", default="draft")
     p_log.set_defaults(func=cmd_log)
+
+    p_posted = sub.add_parser("mark-posted", help="Ubah status postingan menjadi posted dan catat audio opsional")
+    p_posted.add_argument("--dalil-id", required=True)
+    p_posted.add_argument("--audio", default="", help="Nama audio/murottal yang digunakan (opsional)")
+    p_posted.set_defaults(func=cmd_mark_posted)
 
     args = parser.parse_args()
     return args.func(args)

@@ -43,3 +43,9 @@ Gunakan skill ini **sebelum** menjalankan `hadist-quote-generator` atau `meta-po
      --theme golden-hour \
      --status draft
    ```
+   Setelah postingan benar-benar tayang di IG/Meta, perbarui statusnya menjadi `posted` (dan catat audio murottal bila ada):
+   ```bash
+   python3 .agents/skills/dalil-validator/scripts/dalil_registry.py mark-posted \
+     --dalil-id bukhari-645-muslim-650 \
+     --audio "AHMAD ABDUL NASIR · Al Baqarah 153-156"
+   ```

@@ -25,10 +25,10 @@ Gunakan skill ini saat user meminta ide quote hadist, terjemahan, refleksi sunna
    - **Dilarang** memakai hadist dhaif, maudhu', atau kutipan tanpa sumber jelas. Jika ragu, ganti dengan dalil yang shahih.
 
 3. **Susun Konten Lintas Platform Meta (Gen Z & Alpha):**
-   - **Teks Poster / Slide (Clean & Scannable):**
+   - **Teks Poster / Slide (Clean, Scannable, & Universal):**
      - *Headline* singkat & ngena (maksimal 5–8 kata, terbaca jelas dari thumbnail feed).
      - Kutipan inti hadist/dalil ringkas (1–2 kalimat) + nama perawi/takhrij yang jelas.
-     - Catatan pendek (*note*) 1 kalimat yang hangat.
+     - Catatan pendek (*note*) 1 kalimat yang hangat dan **universal/*timeless*** (hindari mengunci ke satu waktu shalat/acara spesifik di kartu gambar — simpan cerita momen spesifik hari itu di paragraf isi caption).
    - **Copywriting Multi-Platform (terintegrasi dengan `meta-post-renderer`):**
      - **Instagram (`caption_ig.txt`):** Hook ≤125 karakter, dalil + takhrij, refleksi lembut, CTA ringan, `📍` alamat GMaps opsional, 5–8 hashtag.
      - **Threads (`post_threads.txt`):** Gaya ngobrol Gen Z/Alpha ringkas **≤500 karakter**, tanpa *hashtag wall*.

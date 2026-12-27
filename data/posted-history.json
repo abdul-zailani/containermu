@@ -37,8 +37,10 @@
       "headline": "Jangan Lewatkan Waktu Terbaikmu.",
       "format": "single",
       "theme": "masjid",
-      "status": "draft",
-      "created_at": "2026-12-27T07:03:06Z"
+      "status": "posted",
+      "created_at": "2026-12-27T07:03:06Z",
+      "posted_at": "2026-12-27T08:05:24Z",
+      "audio": "AHMAD ABDUL NASIR · Al Baqarah 153-156"
     }
   ]
 }
