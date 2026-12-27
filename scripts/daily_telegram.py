@@ -162,6 +162,69 @@ def send_to_telegram(token: str, chat_id: str, photo_path: Path, caption_text: s
             raise RuntimeError(f"Telegram sendMessage gagal: {res2}")
 
 
+def git_pull_sync() -> bool:
+    """Pull latest changes from remote before picking dalil to avoid duplicate posts."""
+    proc = subprocess.run(
+        ["git", "pull", "--rebase"],
+        cwd=ROOT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip()
+        print(f"ERROR: git pull --rebase gagal, proses dihentikan untuk mencegah duplikat:\n{detail}", file=sys.stderr)
+        return False
+    if proc.stdout.strip():
+        print(f"GIT PULL: {proc.stdout.strip()}")
+    return True
+
+
+def git_push_history(dalil_id: str) -> None:
+    """Commit and push updated data/posted-history.json after Telegram delivery; warn on failure."""
+    add_proc = subprocess.run(
+        ["git", "add", "--", "data/posted-history.json"],
+        cwd=ROOT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if add_proc.returncode != 0:
+        detail = (add_proc.stderr or add_proc.stdout).strip()
+        print(f"WARNING: Telegram sudah terkirim, tetapi git add gagal: {detail}", file=sys.stderr)
+        return
+
+    diff_proc = subprocess.run(
+        ["git", "diff", "--cached", "--quiet", "--", "data/posted-history.json"],
+        cwd=ROOT_DIR,
+    )
+    if diff_proc.returncode == 0:
+        print("GIT SYNC: tidak ada perubahan baru pada data/posted-history.json.")
+        return
+
+    commit_proc = subprocess.run(
+        ["git", "commit", "-m", f"chore(history): log sent dalil {dalil_id}", "--", "data/posted-history.json"],
+        cwd=ROOT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if commit_proc.returncode != 0:
+        detail = (commit_proc.stderr or commit_proc.stdout).strip()
+        print(f"WARNING: Telegram sudah terkirim, tetapi git commit gagal: {detail}", file=sys.stderr)
+        return
+
+    push_proc = subprocess.run(
+        ["git", "push"],
+        cwd=ROOT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    if push_proc.returncode != 0:
+        detail = (push_proc.stderr or push_proc.stdout).strip()
+        print(f"WARNING: Telegram sudah terkirim dan history ter-commit lokal, tetapi git push gagal: {detail}", file=sys.stderr)
+        return
+
+    print(f"GIT SYNC OK: data/posted-history.json ({dalil_id}) berhasil di-push ke remote.")
+
+
 def resolve_token() -> str:
     token = os.environ.get("TELEGRAM_BOT_TOKEN_NEW", "").strip()
     if not token:
@@ -218,6 +281,11 @@ def main() -> int:
         action="store_true",
         help="Tampilkan daftar chat_id terbaru dari Telegram getUpdates tanpa menampilkan token",
     )
+    parser.add_argument(
+        "--git-sync",
+        action="store_true",
+        help="Jalankan git pull --rebase sebelum mulai, lalu commit & push data/posted-history.json setelah kirim Telegram",
+    )
     args = parser.parse_args()
 
     if args.get_chat_id:
@@ -236,6 +304,10 @@ def main() -> int:
             return 1
         except Exception as e:
             print(f"ERROR: {str(e).replace(token, '[REDACTED]')}", file=sys.stderr)
+            return 1
+
+    if args.git_sync and not args.dry_run:
+        if not git_pull_sync():
             return 1
 
     dalil = pick_dalil(args.dalil_id)
@@ -336,6 +408,8 @@ def main() -> int:
         check=True,
     )
     print(f"SENT TO TELEGRAM: {dalil['id']} ({chosen_theme}) -> {out_dir}")
+    if args.git_sync:
+        git_push_history(dalil["id"])
     return 0
 
 

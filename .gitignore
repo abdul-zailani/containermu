@@ -2,10 +2,16 @@
 .env
 .env.local
 
-# Python cache
+# Python cache & virtualenvs
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 *.pyo
+
+# Logs & generated outputs
+*.log
+output/
 
 # OS / editor noise
 .DS_Store
