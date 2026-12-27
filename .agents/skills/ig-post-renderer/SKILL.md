@@ -7,13 +7,17 @@ description: Merender desain poster Instagram 4:5 (1080x1350 PNG) bergaya Full-B
 
 Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasio `4:5`) secara **plug-and-play** menggunakan preset background ilustrasi keluarga naik Vespa sidecar (*faceless*).
 
-## Preset Background Plug-and-Play
+## Preset Background Plug-and-Play (Rotasi Otomatis)
 
-Tersedia di [assets/themes/](./assets/themes/):
-- `"golden-hour"` — Ilustrasi keluarga naik Vespa sidecar di suasana senja keemasan hangat.
-- `"morning-ride"` — Ilustrasi keluarga naik Vespa sidecar di suasana pagi sejuk cerah.
+Tersedia 5 preset ilustrasi keluarga Vespa (*faceless*) di [assets/themes/](./assets/themes/):
+- `"jalanan-iklan"` — Jalanan dengan papan iklan kosong di tepi jalan.
+- `"pom-bensin"` — SPBU klasik minimalis saat berhenti isi bensin.
+- `"tempat-makan"` — Kedai / rumah makan santai dengan papan nama kosong.
+- `"morning-ride"` — Suasana pagi sejuk cerah.
+- `"golden-hour"` — Suasana senja keemasan hangat.
+- `"auto"` *(Default)* — Otomatis memutar tema berikutnya berdasarkan `data/posted-history.json`.
 
-*(Opsional: gunakan `"image_path"` jika ingin memakai gambar custom).*
+*(Opsional: tambahkan blok `"umkm": {"name": "...", "promo": "...", "location": "...", "ig_handle": "..."}` untuk menampilkan banner Support UMKM lokal di bagian bawah kartu dan caption.)*
 
 ## Aset & Script
 
