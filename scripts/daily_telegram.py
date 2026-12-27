@@ -227,11 +227,13 @@ def main() -> int:
             )
         return 0
 
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN_NEW", "").strip()
+    if not token:
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
         print(
-            "ERROR: TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID wajib diset di environment atau file .env lokal.",
+            "ERROR: TELEGRAM_BOT_TOKEN_NEW (atau TELEGRAM_BOT_TOKEN) dan TELEGRAM_CHAT_ID wajib diset di environment atau file .env lokal.",
             file=sys.stderr,
         )
         return 1
