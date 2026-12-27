@@ -21,6 +21,8 @@ ROTATION_ORDER = [
     "golden-hour",
 ]
 
+SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan"}
+
 HASHTAG_BANKS = {
     "ADAB DI JALAN": [
         "#containermu", "#adabdijalan", "#vespasunnah",
@@ -56,9 +58,10 @@ def pick_next_theme() -> str:
     return ROTATION_ORDER[0]
 
 
-def resolve_image_path(data: dict, default_theme: str = "auto") -> Path:
+def resolve_image_and_theme(data: dict, default_theme: str = "auto") -> tuple[Path, str]:
     if data.get("image_path"):
-        return Path(data["image_path"]).expanduser().resolve()
+        p = Path(data["image_path"]).expanduser().resolve()
+        return p, data.get("theme", p.stem)
     theme_name = data.get("theme", default_theme)
     if theme_name == "auto":
         theme_name = pick_next_theme()
@@ -66,7 +69,7 @@ def resolve_image_path(data: dict, default_theme: str = "auto") -> Path:
     for ext in (".jpg", ".jpeg", ".png", ".webp"):
         candidate = THEMES_DIR / f"{theme_name}{ext}"
         if candidate.exists():
-            return candidate
+            return candidate, theme_name
     raise FileNotFoundError(
         f"Theme '{theme_name}' tidak ditemukan di {THEMES_DIR}. "
         f"Pilihan: {', '.join(ROTATION_ORDER)}, 'auto', atau isi 'image_path'."
@@ -81,22 +84,17 @@ def to_data_uri(path_obj: Path) -> str:
     return f"data:{mime};base64,{b64}"
 
 
-def build_umkm_html(data: dict) -> str:
-    umkm = data.get("umkm")
-    if not umkm:
+def build_signboard_html(theme_name: str, umkm: dict | None) -> str:
+    if not umkm or theme_name not in SIGNBOARD_THEMES:
         return ""
     name = html.escape(umkm.get("name", ""))
     promo = html.escape(umkm.get("promo", ""))
-    location = html.escape(umkm.get("location", ""))
-    right_text = " · ".join(p for p in (promo, location) if p)
+    promo_html = f'<div class="sign-promo">{promo}</div>' if promo else ""
     return f"""
-      <div class="umkm-banner">
-        <div class="umkm-left">
-          <span class="umkm-badge">Support UMKM</span>
-          <span class="umkm-name">{name}</span>
-        </div>
-        <span class="umkm-promo">{right_text}</span>
-      </div>
+    <div class="in-scene-sign sign-{theme_name}">
+      <div class="sign-name">{name}</div>
+      {promo_html}
+    </div>
     """
 
 
@@ -132,12 +130,6 @@ def build_caption(data: dict) -> str | None:
     if cap.get("cta"):
         parts.append(cap["cta"].strip())
 
-    umkm = data.get("umkm")
-    if umkm and umkm.get("name"):
-        ig = f" ({umkm['ig_handle']})" if umkm.get("ig_handle") else ""
-        promo_line = f" — {umkm['promo']}" if umkm.get("promo") else ""
-        parts.append(f"🤝 Support UMKM Lokal: {umkm['name']}{ig}{promo_line}")
-
     hashtags = cap.get("hashtags")
     if not hashtags:
         tag_key = data.get("tag", "").upper()
@@ -152,15 +144,16 @@ def build_caption(data: dict) -> str | None:
 
 def build_single(data: dict) -> str:
     template = (ASSETS_DIR / "single_quote.html").read_text(encoding="utf-8")
-    img_uri = to_data_uri(resolve_image_path(data))
+    img_path, theme_name = resolve_image_and_theme(data)
+    img_uri = to_data_uri(img_path)
     replacements = {
         "{{TAG}}": html.escape(data.get("tag", "PENGINGAT HARIAN")),
         "{{IMAGE_SRC}}": img_uri,
+        "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, data.get("umkm")),
         "{{HEADLINE}}": html.escape(data["headline"]),
         "{{QUOTE}}": html.escape(data["quote"]),
         "{{SOURCE}}": html.escape(data["source"]),
         "{{NOTE}}": html.escape(data.get("note", "")),
-        "{{UMKM_HTML}}": build_umkm_html(data),
     }
     for k, v in replacements.items():
         template = template.replace(k, v)
@@ -170,9 +163,10 @@ def build_single(data: dict) -> str:
 def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_umkm: dict | None) -> str:
     template = (ASSETS_DIR / "carousel_slide.html").read_text(encoding="utf-8")
     slide_type = slide.get("type", "content")
-    img_uri = to_data_uri(resolve_image_path(slide, default_theme=default_theme))
-    umkm_data = slide.get("umkm") or (global_umkm if slide_type in ("cover", "closing") else None)
-    umkm_html = build_umkm_html({"umkm": umkm_data}) if umkm_data else ""
+    img_path, theme_name = resolve_image_and_theme(slide, default_theme=default_theme)
+    img_uri = to_data_uri(img_path)
+    umkm_data = slide.get("umkm") or global_umkm
+    signboard_html = build_signboard_html(theme_name, umkm_data)
 
     if slide_type == "cover":
         body_html = f"""
@@ -203,8 +197,8 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_umkm:
     return (
         template.replace("{{TAG}}", html.escape(tag))
         .replace("{{IMAGE_SRC}}", img_uri)
+        .replace("{{SIGNBOARD_HTML}}", signboard_html)
         .replace("{{BODY_HTML}}", body_html)
-        .replace("{{UMKM_HTML}}", umkm_html)
         .replace("{{FOOTER_RIGHT}}", footer_right)
     )
 
