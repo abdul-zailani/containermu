@@ -1,13 +1,15 @@
-# Panduan Visual `@containermu`
+# Panduan Visual `@containermu` (Clean Minimalist Editorial)
 
 ## 1. Estetika & Mood Warna
 
-- **Nuansa Utama:** *Warm vintage*, *35mm film grain* halus, *earth tone*, tenang, dan kontemplatif.
+- **Nuansa Utama:** *Clean minimalist editorial*, pencahayaan natural yang tenang, *whitespace* luas, tanpa efek *grunge*/kertas sobek yang membuat teks sulit dibaca.
 - **Palet Warna:**
-  - *Cream / Warm Ivory:* `#F5F2EB` (ideal untuk teks di latar gelap atau background minimalis)
-  - *Olive / Sage Green:* `#5A6650` (nuansa alam & klasik)
-  - *Rust / Terracotta:* `#A45A3F` (aksen senja & retro)
-  - *Charcoal / Deep Asphalt:* `#222426` (teks atau latar malam/teduh)
+  - *Warm Off-White (Background):* `#F7F5F0`
+  - *Soft Sand (Card / Border):* `#EAE5DC`
+  - *Charcoal Ink (Teks Utama):* `#1C1E21`
+  - *Muted Charcoal (Teks Sekunder):* `#5C6168`
+  - *Sage Olive (Aksen):* `#4E5D4E`
+  - *Warm Terracotta (Aksen Sorotan):* `#B56345`
 
 ## 2. Aturan Komposisi & Batasan
 

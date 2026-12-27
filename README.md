@@ -21,10 +21,17 @@ containermu/
         │   ├── SKILL.md
         │   └── references/
         │       └── visual-guidelines.md
-        └── ig-content-planner/                # Perencana konten mingguan, hook Reels, & hashtag
+        ├── ig-content-planner/                # Perencana konten mingguan, hook Reels, & hashtag
+        │   ├── SKILL.md
+        │   └── references/
+        │       └── content-pillars.md
+        └── ig-post-renderer/                  # Renderer poster & carousel 1080x1350 PNG (Clean Editorial)
             ├── SKILL.md
-            └── references/
-                └── content-pillars.md
+            ├── assets/
+            │   ├── single_quote.html
+            │   └── carousel_slide.html
+            └── scripts/
+                └── render_post.py
 ```
 
 ## Daftar Skills
@@ -32,9 +39,11 @@ containermu/
 1. **`hadist-quote-generator`**
    Menghasilkan konten kutipan hadist shahih/hasan lengkap dengan teks Arab (opsional), terjemahan bahasa Indonesia yang hangat, perawi/takhrij yang jelas, serta caption Instagram yang *relatable* dengan keseharian anak Vespa.
 2. **`vespa-visual-prompt`**
-   Menyusun prompt gambar/foto bernuansa Vespa klasik (vintage, hangat, *street photography*) untuk latar poster quote maupun carousel, dengan batasan visual yang selaras dengan pedoman akun.
+   Menyusun prompt gambar/foto bernuansa Vespa klasik (*clean minimalist editorial*) untuk latar poster quote maupun carousel, dengan batasan visual yang selaras dengan pedoman akun.
 3. **`ig-content-planner`**
    Merancang jadwal konten mingguan, ide *hook* Reels POV *riding* (tanpa musik, fokus *ambient* mesin Vespa atau *voiceover*), serta kurasi hashtag yang relevan.
+4. **`ig-post-renderer`**
+   Merender desain poster **Single Quote Card** dan **Carousel** (`1080x1350` / `4:5` PNG) bergaya **Clean Minimalist Editorial** yang mudah dibaca di feed IG oleh Gen Z & Alpha.
 
 ## Cara Menggunakan
 

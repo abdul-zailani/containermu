@@ -16,13 +16,14 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Hanya Shahih atau Hasan:** Dilarang menggunakan hadist *dhaif* (lemah), *maudhu'* (palsu), atau kutipan tanpa asal-usul yang jelas. Jika status hadist diragukan, ganti dengan hadist lain yang shahih.
 - **Kutipan Ulama / Atsar:** Diperbolehkan mengutip perkataan Salafush Shalih atau ulama mu'tabar (misalnya Ibnu Qayyim al-Jauziyyah, Ibnul Jauzi, Syaikh Bin Baz, Syaikh Utsaimin) dengan mencantumkan nama ulama/kitabnya secara jelas.
 
-## 3. Gaya Bahasa
+## 3. Gaya Bahasa (Gen Z & Alpha Friendly)
 
-- **Bahasa Indonesia santai, hangat, dan membumi** — tidak kaku seperti teks terjemahan mesin, namun tetap menjaga adab dan kehormatan ilmu syar'i.
-- Hubungkan nasihat hadist secara natural dengan realita pengendara Vespa (sabar di jalan, menjaga salat saat riding/touring, merawat silaturahmi, rendah hati).
+- **Kasual, hangat, dan to-the-point** — kalimat pendek, mudah dipindai (*scannable*), tidak kaku, dan tidak menggurui, namun tetap menjaga adab dan kehormatan ilmu syar'i.
+- Hubungkan nasihat hadist secara natural dengan realita pengendara Vespa muda (sabar di jalan, menjaga salat saat riding/touring, rezeki halal, merawat silaturahmi, rendah hati).
 
-## 4. Batasan Audio & Visual
+## 4. Identitas Visual Original (`Clean Minimalist Editorial`) & Batasan Audio
 
+- **Estetika Feed:** **Clean Minimalist Editorial** — latar *warm off-white* (`#F7F5F0`), *whitespace* luas (30–40% area bersih), tipografi *sans-serif* modern yang super jelas terbaca bahkan dari thumbnail feed IG (`1080x1350` / `4:5`), dan aksen warna tenang (*charcoal* `#1C1E21`, *sage* `#4E5D4E`, *terracotta* `#B56345`).
 - **Audio Reels/Video:** **Tanpa musik atau instrumen.** Gunakan suara asli mesin Vespa (2-tak/4-tak), *ambient* jalanan, atau *voiceover* narasi yang tenang.
 - **Visual & Gambar:** Fokus pada unit Vespa klasik, detail stang/spion/lampu, jalanan pagi/sore, pemandangan alam, atau siluet/*back-view* pengendara berhelm. **Minimalkan atau hindari** *close-up* wajah/makhluk bernyawa yang tidak diperlukan.
 
@@ -30,5 +31,6 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 
 Seluruh prosedur generasi konten berada di `.agents/skills/`:
 - `hadist-quote-generator`: Generate hadist shahih, refleksi sunnah, & caption IG.
-- `vespa-visual-prompt`: Generate prompt foto/ilustrasi Vespa klasik untuk latar quote.
+- `vespa-visual-prompt`: Generate prompt foto/ilustrasi Vespa klasik yang clean untuk latar quote.
 - `ig-content-planner`: Menyusun jadwal konten mingguan, ide Reels, & hashtag.
+- `ig-post-renderer`: Merender poster Single Quote Card & Carousel (`1080x1350` PNG) bergaya Clean Minimalist Editorial.

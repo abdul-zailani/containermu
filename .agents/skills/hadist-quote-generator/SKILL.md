@@ -23,8 +23,11 @@ Sebelum menulis konten, baca panduan gaya dan daftar tema di [style-and-sources.
    - **Dilarang** memakai hadist dhaif, maudhu', atau kutipan tanpa sumber jelas.
    - Pastikan teks terjemahan akurat dan tidak mengubah maksud syar'i.
 
-3. **Susun Konten dengan Pendekatan `@containermu`:**
-   - **Teks Poster / Slide:** Singkat, kuat, mudah dibaca di layar HP (maksimal 1–3 kalimat inti + nama perawi/takhrij di bagian bawah).
+3. **Susun Konten dengan Pendekatan `@containermu` (Gen Z & Alpha):**
+   - **Teks Poster / Slide (Clean & Scannable):**
+     - *Headline* singkat & ngena (maksimal 5–8 kata, ukuran besar agar terbaca dari thumbnail feed).
+     - Kutipan inti hadist/dalil yang ringkas (1–2 kalimat) + nama perawi/takhrij yang jelas di bagian bawah.
+     - Hindari paragraf panjang di dalam gambar; pindahkan penjelasan detail ke caption atau pecah menjadi Carousel.
    - **Caption Instagram:**
      - *Hook* pembuka yang dekat dengan keseharian anak Vespa (1–2 kalimat).
      - Penjelasan ringkas atau terjemahan lengkap hadist + sumber takhrij yang jelas.
