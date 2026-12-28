@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
-BANK_PATH = ROOT_DIR / "data" / "dalil-bank.json"
-HISTORY_PATH = ROOT_DIR / "data" / "posted-history.json"
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+
+from tenant_config import (  # noqa: E402
+    BANK_PATH,
+    DEFAULT_TENANT,
+    filter_dalil_for_tenant,
+    get_tenant_history_path,
+    load_tenant_config,
+)
 
 
 def load_json(path: Path, default):
@@ -22,25 +30,29 @@ def save_json(path: Path, data) -> None:
 
 
 def cmd_check(args) -> int:
-    history = load_json(HISTORY_PATH, {"posts": []})
+    history_path = get_tenant_history_path(args.tenant)
+    history = load_json(history_path, {"posts": []})
     used_ids = {p["dalil_id"] for p in history.get("posts", [])}
     if args.dalil_id in used_ids:
         matches = [p for p in history["posts"] if p["dalil_id"] == args.dalil_id]
-        print(f"DUPLICATE: '{args.dalil_id}' sudah pernah digunakan:")
+        print(f"DUPLICATE [{args.tenant}]: '{args.dalil_id}' sudah pernah digunakan:")
         for m in matches:
             print(f"  - [{m.get('status')}] {m.get('headline')} ({m.get('created_at')})")
         return 1
-    print(f"OK: '{args.dalil_id}' belum pernah digunakan.")
+    print(f"OK [{args.tenant}]: '{args.dalil_id}' belum pernah digunakan.")
     return 0
 
 
-def cmd_available(_args) -> int:
+def cmd_available(args) -> int:
+    cfg = load_tenant_config(args.tenant)
     bank = load_json(BANK_PATH, {"dalil": []})
-    history = load_json(HISTORY_PATH, {"posts": []})
+    history_path = get_tenant_history_path(args.tenant)
+    history = load_json(history_path, {"posts": []})
     used_ids = {p["dalil_id"] for p in history.get("posts", [])}
 
-    avail = [d for d in bank.get("dalil", []) if d["id"] not in used_ids]
-    print(f"Dalil tersedia ({len(avail)}/{len(bank.get('dalil', []))}):")
+    scoped = filter_dalil_for_tenant(bank.get("dalil", []), cfg)
+    avail = [d for d in scoped if d["id"] not in used_ids]
+    print(f"Dalil tersedia untuk '{args.tenant}' ({len(avail)}/{len(scoped)}):")
     for d in avail:
         print(f"  - {d['id']}: [{d['theme_tag']}] {d['source']} ({d['grade']})")
     return 0
@@ -68,7 +80,8 @@ def cmd_verify_quran(args) -> int:
 
 
 def cmd_log(args) -> int:
-    history = load_json(HISTORY_PATH, {"posts": []})
+    history_path = get_tenant_history_path(args.tenant)
+    history = load_json(history_path, {"posts": []})
     entry = {
         "dalil_id": args.dalil_id,
         "headline": args.headline,
@@ -78,13 +91,14 @@ def cmd_log(args) -> int:
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     history.setdefault("posts", []).append(entry)
-    save_json(HISTORY_PATH, history)
-    print(f"Logged: {args.dalil_id} -> {HISTORY_PATH}")
+    save_json(history_path, history)
+    print(f"Logged [{args.tenant}]: {args.dalil_id} -> {history_path}")
     return 0
 
 
 def cmd_mark_posted(args) -> int:
-    history = load_json(HISTORY_PATH, {"posts": []})
+    history_path = get_tenant_history_path(args.tenant)
+    history = load_json(history_path, {"posts": []})
     updated = False
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for post in reversed(history.get("posts", [])):
@@ -96,15 +110,16 @@ def cmd_mark_posted(args) -> int:
             updated = True
             break
     if not updated:
-        print(f"ERROR: '{args.dalil_id}' tidak ditemukan di {HISTORY_PATH}.")
+        print(f"ERROR: '{args.dalil_id}' tidak ditemukan di {history_path}.")
         return 1
-    save_json(HISTORY_PATH, history)
-    print(f"Marked posted: {args.dalil_id} -> {HISTORY_PATH}")
+    save_json(history_path, history)
+    print(f"Marked posted [{args.tenant}]: {args.dalil_id} -> {history_path}")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Dalil validator & anti-duplicate registry")
+    parser = argparse.ArgumentParser(description="Dalil validator & anti-duplicate registry (multi-tenant)")
+    parser.add_argument("--tenant", default=DEFAULT_TENANT, help=f"Slug tenant (default: {DEFAULT_TENANT})")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_check = sub.add_parser("check", help="Cek apakah dalil_id sudah pernah dipakai")
@@ -119,7 +134,7 @@ def main() -> int:
     p_quran.add_argument("--ayah", type=int, required=True)
     p_quran.set_defaults(func=cmd_verify_quran)
 
-    p_log = sub.add_parser("log", help="Catat postingan ke posted-history.json")
+    p_log = sub.add_parser("log", help="Catat postingan ke posted-history.json tenant")
     p_log.add_argument("--dalil-id", required=True)
     p_log.add_argument("--headline", required=True)
     p_log.add_argument("--format", default="single")

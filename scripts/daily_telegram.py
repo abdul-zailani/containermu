@@ -15,8 +15,18 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-BANK_PATH = ROOT_DIR / "data" / "dalil-bank.json"
-HISTORY_PATH = ROOT_DIR / "data" / "posted-history.json"
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+
+from tenant_config import (  # noqa: E402
+    BANK_PATH,
+    DEFAULT_TENANT,
+    filter_dalil_for_tenant,
+    get_tenant_history_path,
+    get_tenant_output_root,
+    list_tenant_slugs,
+    load_tenant_config,
+)
+
 RENDER_SCRIPT = ROOT_DIR / ".agents" / "skills" / "meta-post-renderer" / "scripts" / "render_post.py"
 QA_SCRIPT = ROOT_DIR / ".agents" / "skills" / "qa-editor-manhaj" / "scripts" / "qa_check.py"
 REGISTRY_SCRIPT = ROOT_DIR / ".agents" / "skills" / "dalil-validator" / "scripts" / "dalil_registry.py"
@@ -38,9 +48,11 @@ def load_dotenv(path: Path) -> None:
             os.environ[key] = value
 
 
-def pick_dalil(requested_id: str | None) -> dict:
+def pick_dalil(cfg: dict, requested_id: str | None) -> dict:
     bank = json.loads(BANK_PATH.read_text(encoding="utf-8")).get("dalil", [])
-    history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")).get("posts", [])
+    scoped = filter_dalil_for_tenant(bank, cfg)
+    history_path = get_tenant_history_path(cfg["slug"])
+    history = json.loads(history_path.read_text(encoding="utf-8")).get("posts", []) if history_path.exists() else []
     used_ids = {p["dalil_id"] for p in history}
 
     if requested_id:
@@ -49,35 +61,36 @@ def pick_dalil(requested_id: str | None) -> dict:
             raise SystemExit(f"ERROR: dalil_id '{requested_id}' tidak ditemukan di {BANK_PATH}")
         return match
 
-    for d in bank:
+    for d in scoped:
         if d["id"] not in used_ids and d.get("headline") and d.get("quote"):
             return d
 
     raise SystemExit(
-        "ERROR: Semua dalil siap-render di data/dalil-bank.json sudah pernah digunakan. "
+        f"ERROR [{cfg['slug']}]: Semua dalil siap-render yang cocok di {BANK_PATH} sudah pernah digunakan. "
         "Tambahkan entri baru terverifikasi sebelum menjalankan lagi."
     )
 
 
-def build_output_dir(dalil_id: str) -> Path:
+def build_output_dir(tenant_slug: str, dalil_id: str) -> Path:
     date_str = datetime.now(WIB).strftime("%Y-%m-%d")
     slug = re.sub(r"[^a-z0-9-]+", "-", dalil_id.lower()).strip("-")
-    base = ROOT_DIR / "output" / f"{date_str}-{slug}"
+    output_root = get_tenant_output_root(tenant_slug)
+    base = output_root / f"{date_str}-{slug}"
     if not base.exists():
         return base
     idx = 2
     while True:
-        cand = ROOT_DIR / "output" / f"{date_str}-{idx:02d}-{slug}"
+        cand = output_root / f"{date_str}-{idx:02d}-{slug}"
         if not cand.exists():
             return cand
         idx += 1
 
 
-def build_post_payload(dalil: dict, theme: str) -> dict:
+def build_post_payload(cfg: dict, dalil: dict, theme: str) -> dict:
     headline = dalil.get("headline") or f"Pengingat {dalil['theme_tag'].title()}."
     quote = dalil.get("quote") or dalil["translation_id"]
     note = dalil.get("note") or "Semoga jadi pengingat ringan yang menenangkan hati hari ini."
-    hook = dalil.get("hook") or f"Pengingat ringan sebelum lanjut beraktivitas hari ini."
+    hook = dalil.get("hook") or "Pengingat ringan sebelum lanjut beraktivitas hari ini."
     reflection = dalil.get("reflection") or note
     cta = dalil.get("cta") or "Simpan pengingat ini untuk hari-harimu."
 
@@ -87,6 +100,7 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
         body = f'Rasulullah ﷺ bersabda:\n"{dalil["translation_id"]}"\n({dalil["source"]} — {dalil["grade"]})'
 
     return {
+        "tenant": cfg["slug"],
         "mode": "single",
         "theme": theme,
         "tag": dalil["theme_tag"],
@@ -179,10 +193,11 @@ def git_pull_sync() -> bool:
     return True
 
 
-def git_push_history(dalil_id: str) -> None:
-    """Commit and push updated data/posted-history.json after Telegram delivery; warn on failure."""
+def git_push_history(tenant_slug: str, dalil_id: str) -> None:
+    """Commit and push updated tenant posted-history.json after Telegram delivery; warn on failure."""
+    rel_history = f"tenants/{tenant_slug}/posted-history.json"
     add_proc = subprocess.run(
-        ["git", "add", "--", "data/posted-history.json"],
+        ["git", "add", "--", rel_history],
         cwd=ROOT_DIR,
         capture_output=True,
         text=True,
@@ -193,15 +208,15 @@ def git_push_history(dalil_id: str) -> None:
         return
 
     diff_proc = subprocess.run(
-        ["git", "diff", "--cached", "--quiet", "--", "data/posted-history.json"],
+        ["git", "diff", "--cached", "--quiet", "--", rel_history],
         cwd=ROOT_DIR,
     )
     if diff_proc.returncode == 0:
-        print("GIT SYNC: tidak ada perubahan baru pada data/posted-history.json.")
+        print(f"GIT SYNC: tidak ada perubahan baru pada {rel_history}.")
         return
 
     commit_proc = subprocess.run(
-        ["git", "commit", "-m", f"chore(history): log sent dalil {dalil_id}", "--", "data/posted-history.json"],
+        ["git", "commit", "-m", f"chore(history): log {tenant_slug} dalil {dalil_id}", "--", rel_history],
         cwd=ROOT_DIR,
         capture_output=True,
         text=True,
@@ -222,14 +237,26 @@ def git_push_history(dalil_id: str) -> None:
         print(f"WARNING: Telegram sudah terkirim dan history ter-commit lokal, tetapi git push gagal: {detail}", file=sys.stderr)
         return
 
-    print(f"GIT SYNC OK: data/posted-history.json ({dalil_id}) berhasil di-push ke remote.")
+    print(f"GIT SYNC OK: {rel_history} ({dalil_id}) berhasil di-push ke remote.")
 
 
-def resolve_token() -> str:
-    token = os.environ.get("TELEGRAM_BOT_TOKEN_NEW", "").strip()
-    if not token:
-        token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    return token
+def resolve_token(cfg: dict | None = None) -> str:
+    env_candidates = []
+    if cfg:
+        custom_env = cfg.get("telegram", {}).get("bot_token_env", "").strip()
+        if custom_env:
+            env_candidates.append(custom_env)
+    env_candidates.extend(["TELEGRAM_BOT_TOKEN_NEW", "TELEGRAM_BOT_TOKEN"])
+    for key in env_candidates:
+        val = os.environ.get(key, "").strip()
+        if val:
+            return val
+    return ""
+
+
+def resolve_chat_id(cfg: dict) -> tuple[str, str]:
+    env_name = cfg.get("telegram", {}).get("chat_id_env", "TELEGRAM_CHAT_ID").strip() or "TELEGRAM_CHAT_ID"
+    return env_name, os.environ.get(env_name, "").strip()
 
 
 def validate_token(token: str) -> None:
@@ -265,15 +292,132 @@ def list_recent_chats(token: str) -> list[dict]:
     return list(chats.values())
 
 
+def run_for_tenant(tenant_slug: str, args) -> int:
+    cfg = load_tenant_config(tenant_slug)
+    dalil = pick_dalil(cfg, args.dalil_id)
+    out_dir = Path(args.output_dir) if args.output_dir else build_output_dir(cfg["slug"], dalil["id"])
+    payload = build_post_payload(cfg, dalil, args.theme)
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
+        json.dump(payload, tmp, indent=2, ensure_ascii=False)
+        tmp_path = Path(tmp.name)
+
+    try:
+        render_proc = subprocess.run(
+            [
+                sys.executable, str(RENDER_SCRIPT),
+                "--tenant", cfg["slug"],
+                "--input", str(tmp_path),
+                "--output-dir", str(out_dir),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        print(render_proc.stdout.strip())
+        chosen_theme = args.theme
+        for line in render_proc.stdout.splitlines():
+            if line.startswith("Auto-rotated theme"):
+                chosen_theme = line.split(":", 1)[1].strip()
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    qa_proc = subprocess.run(
+        [sys.executable, str(QA_SCRIPT), "--tenant", cfg["slug"], str(out_dir)],
+        capture_output=True,
+        text=True,
+    )
+    print(qa_proc.stdout.strip())
+    if qa_proc.returncode != 0:
+        print(f"ABORT [{cfg['slug']}]: QA tidak lulus, konten tidak dikirim ke Telegram.")
+        return 1
+
+    photo_path = out_dir / "post_single.png"
+    caption_text = (out_dir / "caption_ig.txt").read_text(encoding="utf-8").strip()
+
+    if args.dry_run:
+        print(f"DRY RUN OK [{cfg['slug']}]: {photo_path} & caption_ig.txt siap ({len(caption_text)} karakter).")
+        if args.log:
+            subprocess.run(
+                [
+                    sys.executable, str(REGISTRY_SCRIPT),
+                    "--tenant", cfg["slug"],
+                    "log",
+                    "--dalil-id", dalil["id"],
+                    "--headline", payload["headline"],
+                    "--format", "single",
+                    "--theme", chosen_theme,
+                    "--status", "draft",
+                ],
+                check=True,
+            )
+        return 0
+
+    token = resolve_token(cfg)
+    chat_id_env, chat_id = resolve_chat_id(cfg)
+    try:
+        validate_token(token)
+    except ValueError as e:
+        print(f"ERROR [{cfg['slug']}]: {e}", file=sys.stderr)
+        return 1
+
+    if not chat_id:
+        print(
+            f"ERROR [{cfg['slug']}]: {chat_id_env} wajib diset. Kirim /start ke bot lalu jalankan: "
+            "python3 scripts/daily_telegram.py --get-chat-id",
+            file=sys.stderr,
+        )
+        return 1
+
+    bot_id = token.split(":", 1)[0]
+    if chat_id == bot_id:
+        print(
+            f"ERROR [{cfg['slug']}]: {chat_id_env} ({chat_id}) sama dengan ID bot itu sendiri. "
+            "Kirim /start ke bot lalu jalankan 'python3 scripts/daily_telegram.py --get-chat-id' untuk mendapat Chat ID tujuan yang benar.",
+            file=sys.stderr,
+        )
+        return 1
+
+    try:
+        send_to_telegram(token, chat_id, photo_path, caption_text)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace").replace(token, "[REDACTED]")
+        print(f"ERROR [{cfg['slug']}]: Telegram HTTP {e.code}: {body}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"ERROR [{cfg['slug']}]: {str(e).replace(token, '[REDACTED]')}", file=sys.stderr)
+        return 1
+
+    subprocess.run(
+        [
+            sys.executable, str(REGISTRY_SCRIPT),
+            "--tenant", cfg["slug"],
+            "log",
+            "--dalil-id", dalil["id"],
+            "--headline", payload["headline"],
+            "--format", "single",
+            "--theme", chosen_theme,
+            "--status", "sent-telegram",
+        ],
+        check=True,
+    )
+    print(f"SENT TO TELEGRAM [{cfg['slug']}]: {dalil['id']} ({chosen_theme}) -> {out_dir}")
+    if args.git_sync:
+        git_push_history(cfg["slug"], dalil["id"])
+    return 0
+
+
 def main() -> int:
     load_dotenv(ROOT_DIR / ".env")
 
     parser = argparse.ArgumentParser(
-        description="Generate 1 konten @containermu (PNG 1080x1350 + caption IG) dan kirim ke Telegram"
+        description="Generate 1 konten multi-tenant (PNG 1080x1350 + caption IG) dan kirim ke Telegram"
     )
+    parser.add_argument("--tenant", default=DEFAULT_TENANT, help=f"Slug tenant (default: {DEFAULT_TENANT})")
+    parser.add_argument("--all-tenants", action="store_true", help="Jalankan untuk semua tenant dengan active=true")
     parser.add_argument("--dalil-id", default=None, help="Pilih dalil_id spesifik (opsional)")
-    parser.add_argument("--theme", default="auto", help="Nama tema atau 'auto' (default: 4 tema berpapan)")
-    parser.add_argument("--output-dir", default=None, help="Override folder output")
+    parser.add_argument("--theme", default="auto", help="Nama tema atau 'auto' (default: rotasi tema tenant)")
+    parser.add_argument("--output-dir", default=None, help="Override folder output (hanya mode 1 tenant)")
     parser.add_argument("--dry-run", action="store_true", help="Render & QA saja tanpa kirim Telegram")
     parser.add_argument("--log", action="store_true", help="Paksa catat ke posted-history.json saat dry-run")
     parser.add_argument(
@@ -284,12 +428,13 @@ def main() -> int:
     parser.add_argument(
         "--git-sync",
         action="store_true",
-        help="Jalankan git pull --rebase sebelum mulai, lalu commit & push data/posted-history.json setelah kirim Telegram",
+        help="Jalankan git pull --rebase sebelum mulai, lalu commit & push posted-history.json tenant setelah kirim Telegram",
     )
     args = parser.parse_args()
 
     if args.get_chat_id:
-        token = resolve_token()
+        cfg = load_tenant_config(args.tenant) if args.tenant else None
+        token = resolve_token(cfg)
         try:
             validate_token(token)
             chats = list_recent_chats(token)
@@ -310,107 +455,19 @@ def main() -> int:
         if not git_pull_sync():
             return 1
 
-    dalil = pick_dalil(args.dalil_id)
-    out_dir = Path(args.output_dir) if args.output_dir else build_output_dir(dalil["id"])
-    payload = build_post_payload(dalil, args.theme)
+    if args.all_tenants:
+        tenants = list_tenant_slugs(only_active=True)
+        if not tenants:
+            print("Tidak ada tenant aktif (active: true) di folder tenants/.")
+            return 1
+        exit_code = 0
+        for slug in tenants:
+            rc = run_for_tenant(slug, args)
+            if rc != 0:
+                exit_code = rc
+        return exit_code
 
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
-        json.dump(payload, tmp, indent=2, ensure_ascii=False)
-        tmp_path = Path(tmp.name)
-
-    try:
-        render_proc = subprocess.run(
-            [sys.executable, str(RENDER_SCRIPT), "--input", str(tmp_path), "--output-dir", str(out_dir)],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        print(render_proc.stdout.strip())
-        chosen_theme = args.theme
-        for line in render_proc.stdout.splitlines():
-            if line.startswith("Auto-rotated theme:"):
-                chosen_theme = line.split(":", 1)[1].strip()
-    finally:
-        tmp_path.unlink(missing_ok=True)
-
-    qa_proc = subprocess.run(
-        [sys.executable, str(QA_SCRIPT), str(out_dir)],
-        capture_output=True,
-        text=True,
-    )
-    print(qa_proc.stdout.strip())
-    if qa_proc.returncode != 0:
-        print("ABORT: QA tidak lulus, konten tidak dikirim ke Telegram.")
-        return 1
-
-    photo_path = out_dir / "post_single.png"
-    caption_text = (out_dir / "caption_ig.txt").read_text(encoding="utf-8").strip()
-
-    if args.dry_run:
-        print(f"DRY RUN OK: {photo_path} & caption_ig.txt siap ({len(caption_text)} karakter).")
-        if args.log:
-            subprocess.run(
-                [
-                    sys.executable, str(REGISTRY_SCRIPT), "log",
-                    "--dalil-id", dalil["id"],
-                    "--headline", payload["headline"],
-                    "--format", "single",
-                    "--theme", chosen_theme,
-                    "--status", "draft",
-                ],
-                check=True,
-            )
-        return 0
-
-    token = resolve_token()
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    try:
-        validate_token(token)
-    except ValueError as e:
-        print(f"ERROR: {e}", file=sys.stderr)
-        return 1
-
-    if not chat_id:
-        print(
-            "ERROR: TELEGRAM_CHAT_ID wajib diset. Kirim /start ke bot lalu jalankan: python3 scripts/daily_telegram.py --get-chat-id",
-            file=sys.stderr,
-        )
-        return 1
-
-    bot_id = token.split(":", 1)[0]
-    if chat_id == bot_id:
-        print(
-            f"ERROR: TELEGRAM_CHAT_ID ({chat_id}) sama dengan ID bot itu sendiri. "
-            "Kirim /start ke bot lalu jalankan 'python3 scripts/daily_telegram.py --get-chat-id' untuk mendapat Chat ID tujuan yang benar.",
-            file=sys.stderr,
-        )
-        return 1
-
-    try:
-        send_to_telegram(token, chat_id, photo_path, caption_text)
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace").replace(token, "[REDACTED]")
-        print(f"ERROR: Telegram HTTP {e.code}: {body}", file=sys.stderr)
-        return 1
-    except Exception as e:
-        print(f"ERROR: {str(e).replace(token, '[REDACTED]')}", file=sys.stderr)
-        return 1
-
-    subprocess.run(
-        [
-            sys.executable, str(REGISTRY_SCRIPT), "log",
-            "--dalil-id", dalil["id"],
-            "--headline", payload["headline"],
-            "--format", "single",
-            "--theme", chosen_theme,
-            "--status", "sent-telegram",
-        ],
-        check=True,
-    )
-    print(f"SENT TO TELEGRAM: {dalil['id']} ({chosen_theme}) -> {out_dir}")
-    if args.git_sync:
-        git_push_history(dalil["id"])
-    return 0
+    return run_for_tenant(args.tenant, args)
 
 
 if __name__ == "__main__":

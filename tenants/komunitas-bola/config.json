@@ -1,0 +1,53 @@
+{
+  "slug": "komunitas-bola",
+  "active": false,
+  "name": "Komunitas Bola Sunnah",
+  "handle": "@bolasunnah",
+  "tagline": "Main Bola Tetap Jaga Adab & Shalat",
+  "default_tag": "PENGINGAT LAPANGAN",
+  "footer_cta": "Save & Share",
+  "dalil_filter": {
+    "theme_tags": [
+      "SHALAT BERJAMAAH",
+      "ISTIQOMAH",
+      "ADAB DI JALAN",
+      "QANA'AH"
+    ]
+  },
+  "themes": {
+    "rotation": [
+      "masjid",
+      "tempat-makan"
+    ],
+    "signboard_themes": [
+      "masjid",
+      "tempat-makan"
+    ],
+    "signboard_positions": {}
+  },
+  "palette": {
+    "background": "#EEF3EF",
+    "text": "#18221D",
+    "accent": "#2E7D4F",
+    "muted": "#456352",
+    "card_bg": "rgba(248, 251, 249, 0.86)"
+  },
+  "hashtags": {
+    "SHALAT BERJAMAAH": [
+      "#bolasunnah",
+      "#shalatberjamaah",
+      "#hadistshahih",
+      "#mainbolasehat"
+    ],
+    "DEFAULT": [
+      "#bolasunnah",
+      "#adabberolahraga",
+      "#hadistshahih",
+      "#pengingatdiri"
+    ]
+  },
+  "telegram": {
+    "bot_token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID_KOMUNITAS_BOLA"
+  }
+}

@@ -12,6 +12,7 @@ __pycache__/
 # Logs & generated outputs
 *.log
 output/
+tenants/*/output/
 
 # OS / editor noise
 .DS_Store

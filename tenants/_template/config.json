@@ -1,0 +1,45 @@
+{
+  "slug": "nama-tenant",
+  "active": false,
+  "name": "Nama Komunitas / Akun",
+  "handle": "@akunmu",
+  "tagline": "Tagline Singkat Komunitasmu",
+  "default_tag": "PENGINGAT HARIAN",
+  "footer_cta": "Save & Share",
+  "dalil_filter": {
+    "theme_tags": []
+  },
+  "themes": {
+    "rotation": [
+      "jalanan-iklan",
+      "pom-bensin",
+      "tempat-makan",
+      "masjid"
+    ],
+    "signboard_themes": [
+      "jalanan-iklan",
+      "pom-bensin",
+      "tempat-makan",
+      "masjid"
+    ],
+    "signboard_positions": {}
+  },
+  "palette": {
+    "background": "#F4EFE6",
+    "text": "#1C1E21",
+    "accent": "#B56345",
+    "muted": "#4E5D4E",
+    "card_bg": "rgba(250, 248, 243, 0.84)"
+  },
+  "hashtags": {
+    "DEFAULT": [
+      "#pengingatdiri",
+      "#hadistshahih",
+      "#sunnah"
+    ]
+  },
+  "telegram": {
+    "bot_token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID_NAMA_TENANT"
+  }
+}

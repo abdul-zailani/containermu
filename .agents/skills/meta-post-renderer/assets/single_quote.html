@@ -232,9 +232,10 @@
       font-weight: 600;
     }
   </style>
+  <style id="tenant-overrides">{{TENANT_CSS}}</style>
 </head>
 <body>
-  <img class="bg-scene" src="{{IMAGE_SRC}}" alt="Containermu family Vespa theme" />
+  <img class="bg-scene" src="{{IMAGE_SRC}}" alt="{{BRAND_NAME}} theme" />
   {{SIGNBOARD_HTML}}
 
   <div class="layout">
@@ -242,7 +243,7 @@
       <div class="top-bar">
         <div class="brand-pill">
           <span class="brand-dot"></span>
-          <span>@containermu</span>
+          <span>{{HANDLE}}</span>
         </div>
         <div class="tag-pill">{{TAG}}</div>
       </div>
@@ -258,8 +259,8 @@
     </div>
 
     <div class="bottom-footer">
-      <span>Wadah Pengingatmu · Sunnah &amp; Vespa</span>
-      <span class="footer-right">Save &amp; Share</span>
+      <span>{{TAGLINE}}</span>
+      <span class="footer-right">{{FOOTER_CTA}}</span>
     </div>
   </div>
 </body>
