@@ -5,12 +5,12 @@ description: Gatekeeper QA otomatis dan checklist editor manhaj untuk memverifik
 
 # QA / Editor Manhaj (`@containermu`)
 
-Gunakan skill ini sebagai tahap pemeriksaan terakhir setelah `meta-post-renderer` dan **sebelum** Content Manager mencatat riwayat ke `data/posted-history.json` atau mengirim ke Telegram.
+Gunakan skill ini sebagai tahap pemeriksaan terakhir setelah `meta-post-renderer` dan **sebelum** Content Manager mencatat riwayat ke `tenants/<slug>/posted-history.json` atau mengirim ke Telegram.
 
 ## Script Pemeriksaan Otomatis
 
 ```bash
-python3 .agents/skills/qa-editor-manhaj/scripts/qa_check.py <output-dir>
+python3 .agents/skills/qa-editor-manhaj/scripts/qa_check.py --tenant containermu <output-dir>
 ```
 
 Pemeriksaan yang dilakukan:

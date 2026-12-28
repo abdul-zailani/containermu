@@ -12,7 +12,7 @@ Repositori ini berisi tooling, aset brand, dan **Antigravity Skills** untuk meng
 ## 2. Standar Validasi Dalil & Anti-Duplikat
 
 Setiap kali menghasilkan atau menyunting konten keagamaan:
-- **Wajib Melalui `dalil-validator`:** Cek keabsahan sumber dan pastikan `dalil_id` belum pernah digunakan di `data/posted-history.json`.
+- **Wajib Melalui `dalil-validator`:** Cek keabsahan sumber dan pastikan `dalil_id` belum pernah digunakan di `tenants/<slug>/posted-history.json` (default tenant: `containermu`).
 - **Wajib Takhrij Jelas:** Cantumkan nama perawi dan nomor hadist/kitab rujukan (contoh: *HR. Bukhari no. 6464 & Muslim no. 783*, atau keterangan derajat dari ulama ahli hadist seperti *Shahih menurut Syaikh Al-Albani*).
 - **Ayat Al-Qur'an:** Verifikasi teks Arab & terjemahan resmi melalui `dalil_registry.py verify-quran`. Jangan menebak atau memparafrase ayat dari ingatan.
 - **Hanya Shahih atau Hasan:** Dilarang memakai hadist *dhaif* (lemah), *maudhu'* (palsu), atau kutipan tanpa asal-usul jelas. Dilarang mengarang nomor hadist.
@@ -46,13 +46,13 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 
 - **Satu Pintu lewat Content Manager:** Owner cukup memberi tugas ke Content Manager (agent utama), yang mengorkestrasi 4 karyawan spesialis di `.agents/roles/` (`content-manager.md`, `peneliti-dalil.md`, `penulis-meta.md`, `desainer-render.md`, `qa-editor-manhaj.md`). Mode ad-hoc/harian dijalankan langsung berurutan; mode batch besar boleh didelegasikan ke subagent per role.
 - **Frekuensi Fleksibel:** `@containermu` tidak dibatasi jadwal mingguan. Dukung 3 mode: **Ad-hoc (Default)** — langsung buat 1 postingan sesuai permintaan/momen/lokasi hari itu; **Harian** — 1–2 postingan per hari dengan rotasi tema otomatis (tersedia `scripts/daily_telegram.py` untuk pengiriman harian ke Telegram tanpa GitHub Actions); **Mingguan** — batch rencana 7 hari penuh.
-- **Konvensi Output:** Simpan setiap postingan ke `output/YYYY-MM-DD-<slug>/` (jika lebih dari 1 post di hari yang sama, gunakan `output/YYYY-MM-DD-02-<slug>/`).
+- **Arsitektur Multi-Tenant (`tenants/<slug>/`):** Setiap akun/komunitas memiliki `config.json`, `posted-history.json`, `themes/` (opsional, fallback ke `.agents/skills/meta-post-renderer/assets/themes/`), dan `output/YYYY-MM-DD-<dalil_id>/` (atau `02-<dalil_id>` jika lebih dari 1 post di hari yang sama). Template tenant baru tersedia di `tenants/_template/`.
 
-1. **Peneliti Dalil (`dalil-validator`)** — Cek validitas sumber (API Al-Qur'an / `data/dalil-bank.json`) dan pastikan bebas duplikat di `data/posted-history.json`.
+1. **Peneliti Dalil (`dalil-validator`)** — Cek validitas sumber (API Al-Qur'an / `data/dalil-bank.json`) dan pastikan bebas duplikat di `tenants/<slug>/posted-history.json` (`--tenant <slug>`).
 2. **Penulis Meta (`hadist-quote-generator` + `ig-carousel-planner` / `ig-hook-extractor` + `ig-humanizer`)** — Susun headline universal, catatan kartu, & draf teks 4 platform Meta yang alami (**tanpa** mengubah lafaz/terjemahan dalil & nomor hadist).
-3. **Desainer & Render (`vespa-visual-prompt` + `meta-post-renderer`)** — Render PNG `1080x1350` (`"theme": "auto"` + `"place"` opsional) beserta `caption_ig.txt`, `post_threads.txt`, `post_fb.txt`, dan `post_wa_channel.txt`, lalu inspeksi visual PNG.
-4. **QA / Editor Manhaj (`qa-editor-manhaj` + `qa_check.py`)** — Gatekeeper terakhir. Jika `REVISI`, role terkait melakukan **auto-revisi maks. 2x** sebelum Content Manager berhenti & melapor ke Owner.
-5. **Content Manager (`dalil_registry.py log` / `mark-posted`)** — Catat `dalil_id`, `headline`, `format`, `theme`, dan `status` ke `data/posted-history.json` setelah QA **LULUS**.
+3. **Desainer & Render (`vespa-visual-prompt` + `meta-post-renderer`)** — Render PNG `1080x1350` (`--tenant <slug>`, `"theme": "auto"` + `"place"` opsional) beserta 4 file teks Meta, lalu inspeksi visual PNG. Jika `playwright` belum ada di system `python3`, jalankan via `uv run --with playwright python3 ...`.
+4. **QA / Editor Manhaj (`qa-editor-manhaj` + `qa_check.py`)** — Gatekeeper terakhir (`--tenant <slug>`). Jika `REVISI`, role terkait melakukan **auto-revisi maks. 2x** sebelum Content Manager berhenti & melapor ke Owner.
+5. **Content Manager (`dalil_registry.py --tenant <slug> log` / `mark-posted`)** — Catat `dalil_id`, `headline`, `format`, `theme`, dan `status` ke `tenants/<slug>/posted-history.json` setelah QA **LULUS**.
 
 ## 6. Daftar Workspace Skills & Roles
 
@@ -60,7 +60,7 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - `content-manager.md` · `peneliti-dalil.md` · `penulis-meta.md` · `desainer-render.md` · `qa-editor-manhaj.md`
 
 ### Skills Internal (`.agents/skills/`)
-- `dalil-validator`: Validasi sumber Al-Qur'an/hadist Shahih/Hasan & anti-duplikat (`data/posted-history.json`).
+- `dalil-validator`: Validasi sumber Al-Qur'an/hadist Shahih/Hasan & anti-duplikat (`tenants/<slug>/posted-history.json`).
 - `hadist-quote-generator`: Racik hadist shahih, refleksi sunnah, & copywriting lintas platform Meta.
 - `vespa-visual-prompt`: Prompt tema lokasi baru bergaya *Warm Flat Lo-Fi Clean Illustration* (keluarga *faceless* + Vespa sidecar).
 - `meta-content-planner`: Perencana konten **ad-hoc, harian, & mingguan (7 hari)** untuk IG, Threads, FB Page, & WA Channel (tanpa musik).
@@ -68,7 +68,8 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - `qa-editor-manhaj`: Gatekeeper QA otomatis (`qa_check.py`) & checklist editor manhaj.
 
 ### Tooling Harian Portable (`scripts/`)
-- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json`, render PNG + teks Meta, jalankan QA, dan kirim `post_single.png` + `caption_ig.txt` ke Telegram Bot (wajib **raw secret** env/`.env` lokal — **jangan** simpan token di Git; tersedia `--get-chat-id`). Belum terjadwal otomatis di GitHub Actions/VM chat; pasang `cron` (`0 23 * * *` UTC = `06.00 WIB`) di PC/VPS/Termux pribadi.
+- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json` (difilter per `dalil_filter.theme_tags` tenant), render PNG + teks Meta, jalankan QA, dan kirim ke Telegram Bot sesuai env var pada `tenants/<slug>/config.json` (`--tenant <slug>` atau `--all-tenants`; mendukung `--dry-run` dan `--git-sync`). Belum terjadwal otomatis di GitHub Actions/VM chat; pasang `cron` (`0 23 * * *` UTC = `06.00 WIB`) di PC/VPS/Termux pribadi.
+- `scripts/validate_repo.py`: Validator ringan untuk CI/PR (cek schema `tenants/*/config.json`, `data/dalil-bank.json`, anti-secret, dan `py_compile`).
 
 ### Skills Vendor GitHub (`.agents/skills.json` → `vendor/skills/instagram-skills/skills`)
 Diaktifkan lewat `include_only` dari `sergebulaev/instagram-skills` (MIT):
