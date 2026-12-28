@@ -38,25 +38,23 @@ def load_dotenv(path: Path) -> None:
             os.environ[key] = value
 
 
-def pick_dalil(requested_id: str | None) -> dict:
+def get_unused_ready_dalil() -> list[dict]:
     bank = json.loads(BANK_PATH.read_text(encoding="utf-8")).get("dalil", [])
     history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")).get("posts", [])
     used_ids = {p["dalil_id"] for p in history}
+    return [d for d in bank if d["id"] not in used_ids and d.get("headline") and d.get("quote")]
 
+
+def pick_dalil(requested_id: str | None) -> dict | None:
     if requested_id:
+        bank = json.loads(BANK_PATH.read_text(encoding="utf-8")).get("dalil", [])
         match = next((d for d in bank if d["id"] == requested_id), None)
         if not match:
             raise SystemExit(f"ERROR: dalil_id '{requested_id}' tidak ditemukan di {BANK_PATH}")
         return match
 
-    for d in bank:
-        if d["id"] not in used_ids and d.get("headline") and d.get("quote"):
-            return d
-
-    raise SystemExit(
-        "ERROR: Semua dalil siap-render di data/dalil-bank.json sudah pernah digunakan. "
-        "Tambahkan entri baru terverifikasi sebelum menjalankan lagi."
-    )
+    available = get_unused_ready_dalil()
+    return available[0] if available else None
 
 
 def build_output_dir(dalil_id: str) -> Path:
@@ -160,6 +158,21 @@ def send_to_telegram(token: str, chat_id: str, photo_path: Path, caption_text: s
         res2 = send_message_request(msg_url, chat_id, caption_text)
         if not res2.get("ok"):
             raise RuntimeError(f"Telegram sendMessage gagal: {res2}")
+
+
+def notify_telegram_text(text: str) -> None:
+    """Best-effort text notification to Telegram (redacts token on failure)."""
+    token = resolve_token()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or ":" not in token or not chat_id or chat_id == token.split(":", 1)[0]:
+        return
+    try:
+        msg_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        res = send_message_request(msg_url, chat_id, text)
+        if not res.get("ok"):
+            print(f"WARNING: Notifikasi Telegram gagal: {res}", file=sys.stderr)
+    except Exception as e:
+        print(f"WARNING: Notifikasi Telegram gagal: {str(e).replace(token, '[REDACTED]')}", file=sys.stderr)
 
 
 def git_pull_sync() -> bool:
@@ -311,6 +324,18 @@ def main() -> int:
             return 1
 
     dalil = pick_dalil(args.dalil_id)
+    if dalil is None:
+        msg = (
+            "ERROR: Semua dalil siap-render di data/dalil-bank.json sudah pernah digunakan. "
+            "Tambahkan entri baru terverifikasi sebelum menjalankan lagi."
+        )
+        print(msg, file=sys.stderr)
+        if not args.dry_run:
+            notify_telegram_text(
+                "⚠️ Stok dalil @containermu di data/dalil-bank.json sudah habis! "
+                "Tambahkan entri baru terverifikasi agar pengiriman harian bisa lanjut."
+            )
+        return 1
     out_dir = Path(args.output_dir) if args.output_dir else build_output_dir(dalil["id"])
     payload = build_post_payload(dalil, args.theme)
 
@@ -347,7 +372,8 @@ def main() -> int:
     caption_text = (out_dir / "caption_ig.txt").read_text(encoding="utf-8").strip()
 
     if args.dry_run:
-        print(f"DRY RUN OK: {photo_path} & caption_ig.txt siap ({len(caption_text)} karakter).")
+        remaining_after = len([d for d in get_unused_ready_dalil() if d["id"] != dalil["id"]])
+        print(f"DRY RUN OK: {photo_path} & caption_ig.txt siap ({len(caption_text)} karakter). Sisa stok: {remaining_after} dalil.")
         if args.log:
             subprocess.run(
                 [
@@ -408,6 +434,18 @@ def main() -> int:
         check=True,
     )
     print(f"SENT TO TELEGRAM: {dalil['id']} ({chosen_theme}) -> {out_dir}")
+    remaining = len(get_unused_ready_dalil())
+    if remaining == 0:
+        notify_telegram_text(
+            "⚠️ Info @containermu: dalil terakhir baru saja terkirim! "
+            "Sisa stok dalil siap-kirim di data/dalil-bank.json sekarang 0. "
+            "Segera tambahkan entri baru sebelum jadwal berikutnya."
+        )
+    elif remaining <= 2:
+        notify_telegram_text(
+            f"ℹ️ Info @containermu: sisa stok dalil siap-kirim di data/dalil-bank.json "
+            f"tinggal {remaining} lagi (~1 hari). Segera isi ulang ya."
+        )
     if args.git_sync:
         git_push_history(dalil["id"])
     return 0

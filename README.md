@@ -122,10 +122,10 @@ Jika di sesi chat kamu menyebutkan nama tempat/masjid/UMKM atau melampirkan alam
 - `logo_avatar_ig.png` — Ikon batok lampu & stang Vespa klasik (`1:1`, *icon-only*) untuk avatar bulat.
 - `logo_full_wordmark.png` — Ikon batok Vespa klasik + wordmark `containermu` (`1:1`) untuk header/stiker/merchandise.
 
-## Otomasi Harian ke Telegram (`06.00 WIB` — Tanpa GitHub Actions)
+## Otomasi Harian ke Telegram (2x Sehari Jam Viral: `07:00` & `19:30 WIB`)
 
 > [!IMPORTANT]
-> **Status Penjadwalan:** Script ini **tidak** berjalan otomatis dari GitHub Actions (billing issue) maupun dari VM chat sementara. Untuk jalan otomatis `06.00 WIB` setiap hari, pasang `cron` / `systemd timer` di PC, VPS, atau home server pribadi. File `.venv/`, `*.log`, dan folder `output/` baru otomatis diabaikan oleh `.gitignore`.
+> **Status Penjadwalan:** Script ini **tidak** berjalan otomatis dari GitHub Actions (billing issue) maupun dari VM chat sementara. Untuk jalan otomatis 2x sehari di jam viral (`07:00` & `19:30 WIB`), pasang `cron` / `systemd timer` di PC, VPS, atau home server pribadi. File `.venv/`, `*.log`, dan folder `output/` baru otomatis diabaikan oleh `.gitignore`. Jika sisa stok dalil siap-kirim tinggal `<= 2` atau habis (`0`), bot otomatis mengirim peringatan ke Telegram.
 
 Gunakan token **raw secret** (bukan placeholder proxy-swapped `http_secret`) karena Telegram Bot API menaruh token di path URL `/bot<TOKEN>/method`.
 
@@ -148,9 +148,10 @@ cp .env.example .env
 .venv/bin/python scripts/daily_telegram.py --git-sync
 ```
 
-**Contoh jadwal `cron` Linux / VPS (`06.00 WIB` jika timezone server `Asia/Jakarta`, atau `0 23 * * *` jika `UTC`):**
+**Contoh jadwal `cron` Linux / VPS 2x sehari jam viral (`07:00` & `19:30 WIB` untuk server `Asia/Jakarta`, atau `0 0 * * *` & `30 12 * * *` untuk `UTC`):**
 ```cron
-0 6 * * * cd /path/to/containermu && /path/to/containermu/.venv/bin/python /path/to/containermu/scripts/daily_telegram.py --git-sync >> /path/to/containermu/telegram.log 2>&1
+0 7 * * * cd /path/to/containermu && /path/to/containermu/.venv/bin/python /path/to/containermu/scripts/daily_telegram.py --git-sync >> /path/to/containermu/telegram.log 2>&1
+30 19 * * * cd /path/to/containermu && /path/to/containermu/.venv/bin/python /path/to/containermu/scripts/daily_telegram.py --git-sync >> /path/to/containermu/telegram.log 2>&1
 ```
 
 ## Alur Kerja End-to-End
