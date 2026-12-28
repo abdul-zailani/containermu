@@ -24,6 +24,7 @@ containermu/
 │   └── YYYY-MM-DD-<slug>/                     # Output harian / ad-hoc (mis. -02- jika >1 post/hari)
 ├── scripts/
 │   └── daily_telegram.py                      # Generator & pengirim harian ke Telegram (tanpa GH Actions)
+├── requirements.txt                           # Dependensi eksternal Python (playwright)
 ├── .env.example                               # Template credential lokal (.env di-gitignore)
 ├── vendor/
 │   └── skills/
@@ -124,27 +125,32 @@ Jika di sesi chat kamu menyebutkan nama tempat/masjid/UMKM atau melampirkan alam
 ## Otomasi Harian ke Telegram (`06.00 WIB` — Tanpa GitHub Actions)
 
 > [!IMPORTANT]
-> **Status Penjadwalan:** Script ini **tidak** berjalan otomatis dari GitHub Actions (billing issue) maupun dari VM chat Antigravity (`crontab` tidak terpasang dan VM bisa *pause* saat idle). Untuk jalan otomatis `06.00 WIB` setiap hari, pasang `cron` / `systemd timer` di PC, VPS, atau Termux pribadi.
+> **Status Penjadwalan:** Script ini **tidak** berjalan otomatis dari GitHub Actions (billing issue) maupun dari VM chat sementara. Untuk jalan otomatis `06.00 WIB` setiap hari, pasang `cron` / `systemd timer` di PC, VPS, atau home server pribadi. File `.venv/`, `*.log`, dan folder `output/` baru otomatis diabaikan oleh `.gitignore`.
 
 Gunakan token **raw secret** (bukan placeholder proxy-swapped `http_secret`) karena Telegram Bot API menaruh token di path URL `/bot<TOKEN>/method`.
 
 ```bash
-# 1. Salin .env.example ke .env dan isi token baru + Chat ID (JANGAN commit .env)
+# 1. Siapkan virtualenv & Chromium (atau pakai `uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt`)
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/playwright install chromium
+
+# 2. Salin .env.example ke .env dan isi token baru + Chat ID (JANGAN commit .env)
 cp .env.example .env
 
-# 2. (Opsional) Cari Chat ID tujuan setelah kirim /start ke bot
-python3 scripts/daily_telegram.py --get-chat-id
+# 3. (Opsional) Cari Chat ID tujuan setelah kirim /start ke bot
+.venv/bin/python scripts/daily_telegram.py --get-chat-id
 
-# 3. Uji render & QA tanpa mengirim ke Telegram
-python3 scripts/daily_telegram.py --dry-run
+# 4. Uji render & QA tanpa mengirim ke Telegram
+.venv/bin/python scripts/daily_telegram.py --dry-run
 
-# 4. Generate 1 konten harian & kirim PNG + caption_ig.txt ke Telegram
-python3 scripts/daily_telegram.py
+# 5. Generate 1 konten harian, kirim ke Telegram, & sinkronkan data/posted-history.json ke GitHub
+.venv/bin/python scripts/daily_telegram.py --git-sync
 ```
 
-**Contoh jadwal `cron` Linux / VPS / Termux (`06.00 WIB` = `23:00 UTC`):**
+**Contoh jadwal `cron` Linux / VPS (`06.00 WIB` jika timezone server `Asia/Jakarta`, atau `0 23 * * *` jika `UTC`):**
 ```cron
-0 23 * * * cd /path/to/containermu && /usr/bin/python3 scripts/daily_telegram.py >> telegram.log 2>&1
+0 6 * * * cd /path/to/containermu && /path/to/containermu/.venv/bin/python /path/to/containermu/scripts/daily_telegram.py --git-sync >> /path/to/containermu/telegram.log 2>&1
 ```
 
 ## Alur Kerja End-to-End
