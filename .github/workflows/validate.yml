@@ -1,0 +1,24 @@
+name: Validate Repository
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate configs, dalil-bank, secrets, and Python syntax
+        run: python3 scripts/validate_repo.py
+
+      - name: Smoke test dalil_registry for containermu
+        run: python3 .agents/skills/dalil-validator/scripts/dalil_registry.py --tenant containermu available
