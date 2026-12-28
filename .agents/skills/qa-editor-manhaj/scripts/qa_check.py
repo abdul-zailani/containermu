@@ -73,21 +73,22 @@ def check_dir(out_dir: Path) -> tuple[list[str], list[str]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="QA checker untuk output @containermu")
+    parser = argparse.ArgumentParser(description="QA checker untuk output konten Meta multi-tenant")
     parser.add_argument("output_dir", help="Path ke folder output postingan")
+    parser.add_argument("--tenant", default="containermu", help="Slug tenant (opsional, untuk info log)")
     args = parser.parse_args()
 
     errors, warnings = check_dir(Path(args.output_dir))
     for w in warnings:
-        print(f"WARN: {w}")
+        print(f"WARN [{args.tenant}]: {w}")
     for e in errors:
-        print(f"FAIL: {e}")
+        print(f"FAIL [{args.tenant}]: {e}")
 
     if errors:
-        print(f"QA STATUS: REVISI ({len(errors)} error, {len(warnings)} warning)")
+        print(f"QA STATUS [{args.tenant}]: REVISI ({len(errors)} error, {len(warnings)} warning)")
         return 1
 
-    print(f"QA STATUS: LULUS ({len(warnings)} warning)")
+    print(f"QA STATUS [{args.tenant}]: LULUS ({len(warnings)} warning)")
     return 0
 
 

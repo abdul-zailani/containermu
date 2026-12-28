@@ -1,6 +1,6 @@
 ---
 name: meta-post-renderer
-description: Merender desain visual universal 4:5 (1080x1350 PNG) dan 4 file teks siap copy-paste lintas ekosistem Meta (Instagram, Threads, Facebook Page, WhatsApp Channel) untuk @containermu.
+description: Merender desain visual universal 4:5 (1080x1350 PNG) dan 4 file teks siap copy-paste lintas ekosistem Meta (Instagram, Threads, Facebook Page, WhatsApp Channel) untuk berbagai tenant (default @containermu).
 ---
 
 # Meta Post Renderer (`@containermu`)
@@ -9,7 +9,7 @@ Gunakan skill ini untuk menghasilkan gambar PNG siap posting (`1080x1350` / rasi
 
 ## Preset Background Plug-and-Play (Rotasi Otomatis)
 
-Tersedia 6 preset ilustrasi keluarga Vespa (*faceless*) di [assets/themes/](./assets/themes/):
+Tersedia 6 preset ilustrasi keluarga Vespa (*faceless*) di [assets/themes/](./assets/themes/) sebagai fallback global. Untuk tenant khusus, taruh aset di `tenants/<slug>/themes/<nama-tema>.{png,jpg}` dan atur branding/palet/rotasi di `tenants/<slug>/config.json`:
 - **Rotasi otomatis (`"theme": "auto"`, default — 4 tema berpapan polos kosong):**
   - `"jalanan-iklan"` — Jalanan dengan papan reklame kosong di tepi jalan.
   - `"pom-bensin"` — SPBU klasik minimalis dengan papan reklame kosong.
@@ -88,8 +88,16 @@ Jika JSON menyertakan blok `"caption"`, script otomatis membuat 4 file teks siap
    ```
 
 2. **Jalankan script renderer:**
+   Gunakan `--tenant <slug>` (default `containermu`, atau isi `"tenant"` di JSON). Jika `playwright` belum terpasang di Python sistem, jalankan lewat `uv run --with playwright`:
    ```bash
    python3 .agents/skills/meta-post-renderer/scripts/render_post.py \
+     --tenant containermu \
+     --input data.json \
+     --output-dir ./output
+
+   # Alternatif via uv (tambahkan --offline jika wheel cache sudah tersedia):
+   uv run --with playwright python3 .agents/skills/meta-post-renderer/scripts/render_post.py \
+     --tenant containermu \
      --input data.json \
      --output-dir ./output
    ```

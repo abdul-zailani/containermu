@@ -1,0 +1,89 @@
+{
+  "slug": "containermu",
+  "active": true,
+  "name": "Containermu",
+  "handle": "@containermu",
+  "tagline": "Wadah Pengingatmu · Sunnah & Vespa",
+  "default_tag": "PENGINGAT HARIAN",
+  "footer_cta": "Save & Share",
+  "dalil_filter": {
+    "theme_tags": []
+  },
+  "themes": {
+    "rotation": [
+      "jalanan-iklan",
+      "pom-bensin",
+      "tempat-makan",
+      "masjid"
+    ],
+    "signboard_themes": [
+      "jalanan-iklan",
+      "pom-bensin",
+      "tempat-makan",
+      "masjid"
+    ],
+    "signboard_positions": {}
+  },
+  "palette": {
+    "background": "#F4EFE6",
+    "text": "#1C1E21",
+    "accent": "#B56345",
+    "muted": "#4E5D4E",
+    "card_bg": "rgba(250, 248, 243, 0.84)"
+  },
+  "hashtags": {
+    "ADAB DI JALAN": [
+      "#containermu",
+      "#adabdijalan",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#vespaindonesia"
+    ],
+    "REZEKI HALAL": [
+      "#containermu",
+      "#rezekihalal",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#pengingatdiri"
+    ],
+    "ISTIQOMAH": [
+      "#containermu",
+      "#istiqomah",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#pengingatdiri"
+    ],
+    "DOA SAFAR": [
+      "#containermu",
+      "#doasafar",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#vespaindonesia"
+    ],
+    "SHALAT BERJAMAAH": [
+      "#containermu",
+      "#shalatberjamaah",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#pengingatdiri"
+    ],
+    "QANA'AH": [
+      "#containermu",
+      "#qanaah",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#pengingatdiri"
+    ],
+    "DEFAULT": [
+      "#containermu",
+      "#vespasunnah",
+      "#hadistshahih",
+      "#vespaindonesia",
+      "#pengingatdiri"
+    ]
+  },
+  "telegram": {
+    "bot_token_env": "TELEGRAM_BOT_TOKEN",
+    "chat_id_env": "TELEGRAM_CHAT_ID"
+  }
+}

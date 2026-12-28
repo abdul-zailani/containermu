@@ -4,82 +4,60 @@ import base64
 import html
 import json
 import mimetypes
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 ROOT_DIR = SKILL_DIR.parents[2]
 ASSETS_DIR = SKILL_DIR / "assets"
-THEMES_DIR = ASSETS_DIR / "themes"
-HISTORY_PATH = ROOT_DIR / "data" / "posted-history.json"
+GLOBAL_THEMES_DIR = ASSETS_DIR / "themes"
 
-ROTATION_ORDER = [
-    "jalanan-iklan",
-    "pom-bensin",
-    "tempat-makan",
-    "masjid",
-]
-
-SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan", "masjid"}
-
-HASHTAG_BANKS = {
-    "ADAB DI JALAN": [
-        "#containermu", "#adabdijalan", "#vespasunnah",
-        "#hadistshahih", "#vespaindonesia"
-    ],
-    "REZEKI HALAL": [
-        "#containermu", "#rezekihalal", "#vespasunnah",
-        "#hadistshahih", "#pengingatdiri"
-    ],
-    "ISTIQOMAH": [
-        "#containermu", "#istiqomah", "#vespasunnah",
-        "#hadistshahih", "#pengingatdiri"
-    ],
-    "DOA SAFAR": [
-        "#containermu", "#doasafar", "#vespasunnah",
-        "#hadistshahih", "#vespaindonesia"
-    ],
-    "SHALAT BERJAMAAH": [
-        "#containermu", "#shalatberjamaah", "#vespasunnah",
-        "#hadistshahih", "#pengingatdiri"
-    ],
-    "QANA'AH": [
-        "#containermu", "#qanaah", "#vespasunnah",
-        "#hadistshahih", "#pengingatdiri"
-    ],
-    "DEFAULT": [
-        "#containermu", "#vespasunnah", "#hadistshahih",
-        "#vespaindonesia", "#pengingatdiri"
-    ],
-}
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+from tenant_config import (  # noqa: E402
+    DEFAULT_TENANT,
+    get_tenant_history_path,
+    get_tenant_themes_dir,
+    load_tenant_config,
+)
 
 
-def pick_next_theme() -> str:
-    if HISTORY_PATH.exists():
-        posts = json.loads(HISTORY_PATH.read_text(encoding="utf-8")).get("posts", [])
+def pick_next_theme(cfg: dict) -> str:
+    rotation = cfg["themes"]["rotation"]
+    if not rotation:
+        return "jalanan-iklan"
+    history_path = get_tenant_history_path(cfg["slug"])
+    if history_path.exists():
+        posts = json.loads(history_path.read_text(encoding="utf-8")).get("posts", [])
         if posts:
             last_theme = posts[-1].get("theme", "")
-            if last_theme in ROTATION_ORDER:
-                idx = (ROTATION_ORDER.index(last_theme) + 1) % len(ROTATION_ORDER)
-                return ROTATION_ORDER[idx]
-    return ROTATION_ORDER[0]
+            if last_theme in rotation:
+                idx = (rotation.index(last_theme) + 1) % len(rotation)
+                return rotation[idx]
+    return rotation[0]
 
 
-def resolve_image_and_theme(data: dict, default_theme: str = "auto") -> tuple[Path, str]:
+def resolve_image_and_theme(data: dict, cfg: dict, default_theme: str = "auto") -> tuple[Path, str]:
     if data.get("image_path"):
         p = Path(data["image_path"]).expanduser().resolve()
         return p, data.get("theme", p.stem)
     theme_name = data.get("theme", default_theme)
     if theme_name == "auto":
-        theme_name = pick_next_theme()
-        print(f"Auto-rotated theme: {theme_name}")
-    for ext in (".jpg", ".jpeg", ".png", ".webp"):
-        candidate = THEMES_DIR / f"{theme_name}{ext}"
-        if candidate.exists():
-            return candidate, theme_name
+        theme_name = pick_next_theme(cfg)
+        print(f"Auto-rotated theme [{cfg['slug']}]: {theme_name}")
+
+    search_dirs = [get_tenant_themes_dir(cfg["slug"]), GLOBAL_THEMES_DIR]
+    for base_dir in search_dirs:
+        if not base_dir.exists():
+            continue
+        for ext in (".jpg", ".jpeg", ".png", ".webp"):
+            candidate = base_dir / f"{theme_name}{ext}"
+            if candidate.exists():
+                return candidate, theme_name
+
     raise FileNotFoundError(
-        f"Theme '{theme_name}' tidak ditemukan di {THEMES_DIR}. "
-        f"Pilihan: {', '.join(ROTATION_ORDER)}, 'auto', atau isi 'image_path'."
+        f"Theme '{theme_name}' tidak ditemukan di {search_dirs}. "
+        f"Pilihan rotasi: {', '.join(cfg['themes']['rotation'])}, 'auto', atau isi 'image_path'."
     )
 
 
@@ -106,8 +84,9 @@ def format_location_line(place: dict | None, include_url: bool = True) -> str:
     return loc_line
 
 
-def build_signboard_html(theme_name: str, place: dict | None) -> str:
-    if not place or not place.get("name") or theme_name not in SIGNBOARD_THEMES:
+def build_signboard_html(theme_name: str, place: dict | None, cfg: dict) -> str:
+    signboard_themes = set(cfg["themes"].get("signboard_themes", []))
+    if not place or not place.get("name") or theme_name not in signboard_themes:
         return ""
     name = html.escape(place["name"])
     promo = html.escape(place.get("promo", ""))
@@ -120,6 +99,29 @@ def build_signboard_html(theme_name: str, place: dict | None) -> str:
     """
 
 
+def build_tenant_css(cfg: dict) -> str:
+    pal = cfg.get("palette", {})
+    rules = [
+        f"body {{ background-color: {pal.get('background', '#F4EFE6')}; color: {pal.get('text', '#1C1E21')}; }}",
+        f".glass-card {{ background: {pal.get('card_bg', 'rgba(250, 248, 243, 0.84)')}; }}",
+        f".brand-pill, .headline, .footer-right {{ color: {pal.get('text', '#1C1E21')}; }}",
+        f".brand-dot {{ background-color: {pal.get('accent', '#B56345')}; }}",
+        f".quote-box {{ border-left-color: {pal.get('accent', '#B56345')}; }}",
+        f".step-badge {{ color: {pal.get('accent', '#B56345')}; }}",
+        f".tag-pill, .quote-source {{ color: {pal.get('muted', '#4E5D4E')}; }}",
+    ]
+    for theme_key, pos in cfg["themes"].get("signboard_positions", {}).items():
+        props = []
+        for k in ("left", "top", "width", "height", "padding"):
+            if k in pos:
+                props.append(f"{k}: {pos[k]};")
+        if "rotate" in pos:
+            props.append(f"transform: rotate({pos['rotate']});")
+        if props:
+            rules.append(f".sign-{theme_key} {{ {' '.join(props)} }}")
+    return "\n    ".join(rules)
+
+
 def render_html_to_png(html_content: str, output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
@@ -130,15 +132,16 @@ def render_html_to_png(html_content: str, output_path: Path) -> None:
         browser.close()
 
 
-def get_hashtags(data: dict, cap: dict) -> list[str]:
+def get_hashtags(data: dict, cap: dict, cfg: dict) -> list[str]:
     hashtags = cap.get("hashtags")
     if not hashtags:
         tag_key = data.get("tag", "").upper()
-        hashtags = HASHTAG_BANKS.get(tag_key, HASHTAG_BANKS["DEFAULT"])
+        bank = cfg.get("hashtags", {})
+        hashtags = bank.get(tag_key) or bank.get("DEFAULT", [])
     return list(hashtags)
 
 
-def build_ig_caption(data: dict) -> str | None:
+def build_ig_caption(data: dict, cfg: dict) -> str | None:
     cap = data.get("caption")
     if not cap:
         return None
@@ -163,7 +166,7 @@ def build_ig_caption(data: dict) -> str | None:
     if loc_line:
         parts.append(loc_line)
 
-    hashtags = get_hashtags(data, cap)
+    hashtags = get_hashtags(data, cap, cfg)
     if len(hashtags) > 5:
         print(f"WARNING: Jumlah hashtag IG ({len(hashtags)}) > 5, dipangkas ke 5 agar tetap clean.")
         hashtags = hashtags[:5]
@@ -210,8 +213,15 @@ def build_threads_post(data: dict) -> str | None:
 
     text = "\n\n".join(parts)
     if len(text) > 500:
-        # Keep auto-derived Threads post strictly <= 500 chars
-        short_parts = [p for p in (hook, f'“{data["quote"].strip()}” ({data["source"].strip()})' if data.get("quote") and data.get("source") else "", loc_line) if p]
+        short_parts = [
+            p
+            for p in (
+                hook,
+                f'“{data["quote"].strip()}” ({data["source"].strip()})' if data.get("quote") and data.get("source") else "",
+                loc_line,
+            )
+            if p
+        ]
         text = "\n\n".join(short_parts)
         if len(text) > 500:
             text = text[:497].rstrip() + "..."
@@ -220,7 +230,7 @@ def build_threads_post(data: dict) -> str | None:
     return text + "\n"
 
 
-def build_fb_post(data: dict) -> str | None:
+def build_fb_post(data: dict, cfg: dict) -> str | None:
     custom = data.get("facebook")
     if custom:
         return custom.strip() + "\n"
@@ -241,7 +251,7 @@ def build_fb_post(data: dict) -> str | None:
     if loc_line:
         parts.append(loc_line)
 
-    hashtags = get_hashtags(data, cap)[:4]
+    hashtags = get_hashtags(data, cap, cfg)[:4]
     if hashtags:
         parts.append(" ".join(hashtags))
 
@@ -282,14 +292,19 @@ def build_wa_channel_post(data: dict) -> str | None:
     return "\n\n".join(parts) + "\n"
 
 
-def build_single(data: dict) -> str:
+def build_single(data: dict, cfg: dict) -> str:
     template = (ASSETS_DIR / "single_quote.html").read_text(encoding="utf-8")
-    img_path, theme_name = resolve_image_and_theme(data)
+    img_path, theme_name = resolve_image_and_theme(data, cfg)
     img_uri = to_data_uri(img_path)
     replacements = {
-        "{{TAG}}": html.escape(data.get("tag", "PENGINGAT HARIAN")),
+        "{{TENANT_CSS}}": build_tenant_css(cfg),
+        "{{BRAND_NAME}}": html.escape(cfg["name"]),
+        "{{HANDLE}}": html.escape(cfg["handle"]),
+        "{{TAGLINE}}": html.escape(cfg["tagline"]),
+        "{{FOOTER_CTA}}": html.escape(cfg.get("footer_cta", "Save & Share")),
+        "{{TAG}}": html.escape(data.get("tag", cfg.get("default_tag", "PENGINGAT HARIAN"))),
         "{{IMAGE_SRC}}": img_uri,
-        "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, get_place_data(data)),
+        "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, get_place_data(data), cfg),
         "{{HEADLINE}}": html.escape(data["headline"]),
         "{{QUOTE}}": html.escape(data["quote"]),
         "{{SOURCE}}": html.escape(data["source"]),
@@ -300,13 +315,13 @@ def build_single(data: dict) -> str:
     return template
 
 
-def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place: dict | None) -> str:
+def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place: dict | None, cfg: dict) -> str:
     template = (ASSETS_DIR / "carousel_slide.html").read_text(encoding="utf-8")
     slide_type = slide.get("type", "content")
-    img_path, theme_name = resolve_image_and_theme(slide, default_theme=default_theme)
+    img_path, theme_name = resolve_image_and_theme(slide, cfg, default_theme=default_theme)
     img_uri = to_data_uri(img_path)
     place_data = get_place_data(slide) or global_place
-    signboard_html = build_signboard_html(theme_name, place_data)
+    signboard_html = build_signboard_html(theme_name, place_data, cfg)
 
     if slide_type == "cover":
         body_html = f"""
@@ -318,9 +333,9 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
         body_html = f"""
         <div class="step-badge">PENUTUP</div>
         <h1 class="headline">{html.escape(slide['headline'])}</h1>
-        <p class="subtitle">{html.escape(slide.get('subtitle', 'Simpan pengingat ini untuk riding berikutnya.'))}</p>
+        <p class="subtitle">{html.escape(slide.get('subtitle', 'Simpan pengingat ini untuk hari-harimu.'))}</p>
         """
-        footer_right = html.escape(slide.get("handle", "@containermu"))
+        footer_right = html.escape(slide.get("handle", cfg["handle"]))
     else:
         step = html.escape(slide.get("step", ""))
         step_html = f'<div class="step-badge">{step}</div>' if step else ""
@@ -335,7 +350,11 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
         footer_right = "Swipe →"
 
     return (
-        template.replace("{{TAG}}", html.escape(tag))
+        template.replace("{{TENANT_CSS}}", build_tenant_css(cfg))
+        .replace("{{BRAND_NAME}}", html.escape(cfg["name"]))
+        .replace("{{HANDLE}}", html.escape(cfg["handle"]))
+        .replace("{{TAGLINE}}", html.escape(cfg["tagline"]))
+        .replace("{{TAG}}", html.escape(tag))
         .replace("{{IMAGE_SRC}}", img_uri)
         .replace("{{SIGNBOARD_HTML}}", signboard_html)
         .replace("{{BODY_HTML}}", body_html)
@@ -345,40 +364,44 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Render @containermu Meta posts (1080x1350 PNG + IG/Threads/FB/WA Channel copy)"
+        description="Render multi-tenant Meta posts (1080x1350 PNG + IG/Threads/FB/WA Channel copy)"
     )
     parser.add_argument("--input", required=True, help="Path to JSON post definition")
     parser.add_argument("--output-dir", required=True, help="Output directory for PNG and Meta copy files")
+    parser.add_argument("--tenant", default=None, help=f"Slug tenant (default: dari JSON atau '{DEFAULT_TENANT}')")
     args = parser.parse_args()
 
     data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    tenant_slug = args.tenant or data.get("tenant") or DEFAULT_TENANT
+    cfg = load_tenant_config(tenant_slug)
+
     out_dir = Path(args.output_dir)
     mode = data.get("mode", "single")
 
     if mode == "single":
-        html_str = build_single(data)
+        html_str = build_single(data, cfg)
         out_file = out_dir / "post_single.png"
         render_html_to_png(html_str, out_file)
-        print(f"Rendered: {out_file}")
+        print(f"Rendered [{cfg['slug']}]: {out_file}")
     elif mode == "carousel":
-        tag = data.get("tag", "CATATAN PERJALANAN")
+        tag = data.get("tag", cfg.get("default_tag", "CATATAN PERJALANAN"))
         default_theme = data.get("theme", "auto")
         if default_theme == "auto":
-            default_theme = pick_next_theme()
-            print(f"Auto-rotated carousel theme: {default_theme}")
+            default_theme = pick_next_theme(cfg)
+            print(f"Auto-rotated carousel theme [{cfg['slug']}]: {default_theme}")
         global_place = get_place_data(data)
         for idx, slide in enumerate(data.get("slides", []), start=1):
-            html_str = build_carousel_slide(tag, default_theme, slide, global_place)
+            html_str = build_carousel_slide(tag, default_theme, slide, global_place, cfg)
             out_file = out_dir / f"slide_{idx:02d}.png"
             render_html_to_png(html_str, out_file)
-            print(f"Rendered: {out_file}")
+            print(f"Rendered [{cfg['slug']}]: {out_file}")
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
     outputs = [
-        ("caption_ig.txt", build_ig_caption(data)),
+        ("caption_ig.txt", build_ig_caption(data, cfg)),
         ("post_threads.txt", build_threads_post(data)),
-        ("post_fb.txt", build_fb_post(data)),
+        ("post_fb.txt", build_fb_post(data, cfg)),
         ("post_wa_channel.txt", build_wa_channel_post(data)),
     ]
     for filename, content in outputs:
