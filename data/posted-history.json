@@ -82,6 +82,14 @@
       "theme": "masjid",
       "status": "sent-telegram",
       "created_at": "2026-12-29T00:00:10Z"
+    },
+    {
+      "dalil_id": "qs-14-7",
+      "headline": "Syukur Bikin Hidup Terasa Cukup.",
+      "format": "single",
+      "theme": "jalanan-iklan",
+      "status": "sent-telegram",
+      "created_at": "2026-12-29T12:30:07Z"
     }
   ]
 }
