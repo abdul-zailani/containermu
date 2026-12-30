@@ -90,6 +90,14 @@
       "theme": "jalanan-iklan",
       "status": "sent-telegram",
       "created_at": "2026-12-29T12:30:07Z"
+    },
+    {
+      "dalil_id": "qs-94-5",
+      "headline": "Di Balik Beratnya, Ada Kemudahan.",
+      "format": "single",
+      "theme": "pom-bensin",
+      "status": "sent-telegram",
+      "created_at": "2026-12-30T00:00:07Z"
     }
   ]
 }
