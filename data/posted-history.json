@@ -114,6 +114,14 @@
       "theme": "masjid",
       "status": "sent-telegram",
       "created_at": "2026-12-31T00:00:11Z"
+    },
+    {
+      "dalil_id": "bukhari-1",
+      "headline": "Mulai Segalanya dari Niat.",
+      "format": "single",
+      "theme": "jalanan-iklan",
+      "status": "sent-telegram",
+      "created_at": "2026-12-31T12:30:09Z"
     }
   ]
 }
