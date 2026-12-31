@@ -106,6 +106,14 @@
       "theme": "tempat-makan",
       "status": "sent-telegram",
       "created_at": "2026-12-30T12:30:10Z"
+    },
+    {
+      "dalil_id": "qs-65-3",
+      "headline": "Tawakal Bikin Rezeki Lapang.",
+      "format": "single",
+      "theme": "masjid",
+      "status": "sent-telegram",
+      "created_at": "2026-12-31T00:00:11Z"
     }
   ]
 }
