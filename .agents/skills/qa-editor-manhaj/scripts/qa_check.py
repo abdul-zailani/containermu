@@ -32,6 +32,8 @@ def check_dir(out_dir: Path) -> tuple[list[str], list[str]]:
             first_line = ig_text.splitlines()[0].strip()
             if len(first_line) > 125:
                 warnings.append(f"Hook IG {len(first_line)} karakter (>125, rawan terpotong 'More...').")
+            if len(ig_text) > 2200:
+                errors.append(f"caption_ig.txt {len(ig_text)} karakter (maks. 2200).")
             tags = HASHTAG_RE.findall(ig_text)
             if len(tags) > 5:
                 errors.append(f"Hashtag IG berjumlah {len(tags)} (maks. 5): {' '.join(tags)}")

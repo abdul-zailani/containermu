@@ -64,6 +64,7 @@ def resolve_dalil_from_provider(dalil: dict) -> dict:
         resolved.setdefault("quote", extract_verbatim_sabda(h["hadeeth"]))
         resolved.setdefault("source", h["attribution"] or f"HadeethEnc #{h['hadeethenc_id']}")
         resolved.setdefault("grade", h["grade"])
+        resolved.setdefault("explanation", (h.get("explanation") or "").replace("\r\n", "\n").strip())
         resolved.setdefault("source_attribution", h["source_attribution"])
         resolved.setdefault("explanation_url", h["explanation_url"])
     elif provider == "islamhouse":
@@ -146,6 +147,7 @@ def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_ch
                         dalil_registry.save_entry_to_bank(entry)
                     entry["quote"] = card_quote
                     entry["translation_id"] = full_text
+                    entry["explanation"] = (h.get("explanation") or "").replace("\r\n", "\n").strip()
                     entry["source_attribution"] = h["source_attribution"]
                     entry["explanation_url"] = h["explanation_url"]
                     return entry
@@ -214,7 +216,8 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
     quote = dalil.get("quote") or dalil["translation_id"]
     note = dalil["note"] if "note" in dalil else "Semoga jadi pengingat ringan yang menenangkan hati hari ini."
     hook = dalil.get("hook") or f"Pengingat ringan sebelum lanjut beraktivitas hari ini."
-    reflection = dalil.get("reflection") or note
+    explanation = (dalil.get("explanation") or "").replace("\r\n", "\n").strip()
+    reflection = "" if explanation else (dalil.get("reflection") or note)
     cta = dalil.get("cta") or "Simpan pengingat ini untuk hari-harimu."
 
     if dalil.get("type") == "quran":
@@ -225,6 +228,15 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
     else:
         body = f'Rasulullah ﷺ bersabda:\n"{dalil["translation_id"]}"\n({dalil["source"]} — {dalil["grade"]})'
 
+    caption_obj = {
+        "hook": hook,
+        "body": body,
+        "reflection": reflection,
+        "cta": cta,
+    }
+    if explanation:
+        caption_obj["explanation"] = explanation
+
     payload = {
         "mode": "single",
         "theme": theme,
@@ -233,12 +245,7 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
         "quote": quote,
         "source": dalil["source"],
         "note": note,
-        "caption": {
-            "hook": hook,
-            "body": body,
-            "reflection": reflection,
-            "cta": cta,
-        },
+        "caption": caption_obj,
     }
     if dalil.get("provider"):
         payload["source_provider"] = dalil["provider"]

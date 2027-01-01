@@ -175,24 +175,33 @@ def build_ig_caption(data: dict) -> str | None:
         parts.append(hook)
     if cap.get("body"):
         parts.append(cap["body"].strip())
-    if cap.get("reflection"):
-        parts.append(cap["reflection"].strip())
+
+    explanation = (cap.get("explanation") or "").replace("\r\n", "\n").strip()
+    reflection = (cap.get("reflection") or "").strip()
+
+    tail_parts = []
     if cap.get("cta"):
-        parts.append(cap["cta"].strip())
-
-    parts.extend(format_attribution_lines(data, "\n".join(parts)))
-
+        tail_parts.append(cap["cta"].strip())
+    tail_parts.extend(format_attribution_lines(data, "\n".join(parts + tail_parts)))
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
-        parts.append(loc_line)
-
+        tail_parts.append(loc_line)
     hashtags = get_hashtags(data, cap)
     if len(hashtags) > 5:
         print(f"WARNING: Jumlah hashtag IG ({len(hashtags)}) > 5, dipangkas ke 5 agar tetap clean.")
         hashtags = hashtags[:5]
     if hashtags:
-        parts.append(" ".join(hashtags))
+        tail_parts.append(" ".join(hashtags))
 
+    if explanation:
+        candidate = "\n\n".join(parts + [f"Penjelasan:\n{explanation}"] + tail_parts) + "\n"
+        if len(candidate) <= 2200:
+            return candidate
+        print(f"INFO: Penjelasan utuh ({len(explanation)} karakter) membuat caption IG > 2200; memakai tautan penjelasan utuh saja.")
+
+    if reflection:
+        parts.append(reflection)
+    parts.extend(tail_parts)
     return "\n\n".join(parts) + "\n"
 
 
@@ -256,7 +265,14 @@ def build_fb_post(data: dict) -> str | None:
         return cap.strip() + "\n"
 
     parts = []
-    for key in ("hook", "body", "reflection", "cta"):
+    for key in ("hook", "body"):
+        val = cap.get(key, "").strip()
+        if val:
+            parts.append(val)
+    expl = (cap.get("explanation") or "").replace("\r\n", "\n").strip()
+    if expl:
+        parts.append(f"Penjelasan:\n{expl}")
+    for key in ("reflection", "cta"):
         val = cap.get(key, "").strip()
         if val:
             parts.append(val)
@@ -297,6 +313,10 @@ def build_wa_channel_post(data: dict) -> str | None:
         parts.append(f'“{clean_outer_quotes(data["quote"])}”\n— {card_source}')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
+
+    expl = (cap.get("explanation") or "").replace("\r\n", "\n").strip()
+    if expl:
+        parts.append(f"Penjelasan:\n{expl}")
 
     reflection = cap.get("reflection", "").strip() or data.get("note", "").strip()
     if reflection:
