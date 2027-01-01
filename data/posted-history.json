@@ -130,6 +130,14 @@
       "theme": "pom-bensin",
       "status": "sent-telegram",
       "created_at": "2027-01-01T00:00:07Z"
+    },
+    {
+      "dalil_id": "bukhari-6018",
+      "headline": "Berkata Baik atau Diam.",
+      "format": "single",
+      "theme": "tempat-makan",
+      "status": "sent-telegram",
+      "created_at": "2027-01-01T12:30:11Z"
     }
   ]
 }
