@@ -13,6 +13,12 @@ __pycache__/
 *.log
 output/
 
+# Local API/SQLite cache (do not redistribute third-party datasets)
+data/cache/
+*.sqlite
+*.sqlite3
+*.db
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

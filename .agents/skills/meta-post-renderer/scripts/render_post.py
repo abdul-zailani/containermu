@@ -20,8 +20,6 @@ ROTATION_ORDER = [
     "masjid",
 ]
 
-SIGNBOARD_THEMES = {"jalanan-iklan", "pom-bensin", "tempat-makan", "masjid"}
-
 HASHTAG_BANKS = {
     "ADAB DI JALAN": [
         "#containermu", "#adabdijalan", "#vespasunnah",
@@ -106,18 +104,15 @@ def format_location_line(place: dict | None, include_url: bool = True) -> str:
     return loc_line
 
 
-def build_signboard_html(theme_name: str, place: dict | None) -> str:
-    if not place or not place.get("name") or theme_name not in SIGNBOARD_THEMES:
-        return ""
-    name = html.escape(place["name"])
-    promo = html.escape(place.get("promo", ""))
-    promo_html = f'<div class="sign-promo">{promo}</div>' if promo else ""
-    return f"""
-    <div class="in-scene-sign sign-{theme_name}">
-      <div class="sign-name">{name}</div>
-      {promo_html}
-    </div>
-    """
+def pick_card_size_class(headline: str, quote: str, note: str = "") -> str:
+    total = len((headline or "").strip()) + len((quote or "").strip()) + len((note or "").strip())
+    if total > 460:
+        return "card--xl"
+    if total > 300:
+        return "card--long"
+    if total > 180:
+        return "card--medium"
+    return ""
 
 
 def render_html_to_png(html_content: str, output_path: Path) -> None:
@@ -138,6 +133,32 @@ def get_hashtags(data: dict, cap: dict) -> list[str]:
     return list(hashtags)
 
 
+def clean_outer_quotes(text: str) -> str:
+    s = (text or "").strip()
+    while len(s) >= 2 and s[0] in ('"', "“", "'") and s[-1] in ('"', "”", "'"):
+        s = s[1:-1].strip()
+    return s
+
+
+def format_card_source(item: dict) -> str:
+    source = (item.get("source") or "").strip()
+    attr = (item.get("source_attribution") or "").strip()
+    if attr and attr not in source:
+        return f"{source} · {attr}" if source else attr
+    return source
+
+
+def format_attribution_lines(data: dict, existing_text: str) -> list[str]:
+    lines: list[str] = []
+    attr = (data.get("source_attribution") or "").strip()
+    if attr and attr not in existing_text:
+        lines.append(attr)
+    expl_url = (data.get("explanation_url") or "").strip()
+    if expl_url and expl_url not in existing_text:
+        lines.append(f"Penjelasan utuh: {expl_url}")
+    return lines
+
+
 def build_ig_caption(data: dict) -> str | None:
     cap = data.get("caption")
     if not cap:
@@ -154,22 +175,33 @@ def build_ig_caption(data: dict) -> str | None:
         parts.append(hook)
     if cap.get("body"):
         parts.append(cap["body"].strip())
-    if cap.get("reflection"):
-        parts.append(cap["reflection"].strip())
-    if cap.get("cta"):
-        parts.append(cap["cta"].strip())
 
+    explanation = (cap.get("explanation") or "").replace("\r\n", "\n").strip()
+    reflection = (cap.get("reflection") or "").strip()
+
+    tail_parts = []
+    if cap.get("cta"):
+        tail_parts.append(cap["cta"].strip())
+    tail_parts.extend(format_attribution_lines(data, "\n".join(parts + tail_parts)))
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
-        parts.append(loc_line)
-
+        tail_parts.append(loc_line)
     hashtags = get_hashtags(data, cap)
     if len(hashtags) > 5:
         print(f"WARNING: Jumlah hashtag IG ({len(hashtags)}) > 5, dipangkas ke 5 agar tetap clean.")
         hashtags = hashtags[:5]
     if hashtags:
-        parts.append(" ".join(hashtags))
+        tail_parts.append(" ".join(hashtags))
 
+    if explanation:
+        candidate = "\n\n".join(parts + [f"Penjelasan:\n{explanation}"] + tail_parts) + "\n"
+        if len(candidate) <= 2200:
+            return candidate
+        print(f"INFO: Penjelasan utuh ({len(explanation)} karakter) membuat caption IG > 2200; memakai tautan penjelasan utuh saja.")
+
+    if reflection:
+        parts.append(reflection)
+    parts.extend(tail_parts)
     return "\n\n".join(parts) + "\n"
 
 
@@ -195,8 +227,9 @@ def build_threads_post(data: dict) -> str | None:
     if hook:
         parts.append(hook)
 
-    if data.get("quote") and data.get("source"):
-        parts.append(f'“{data["quote"].strip()}” ({data["source"].strip()})')
+    card_source = format_card_source(data)
+    if data.get("quote") and card_source:
+        parts.append(f'“{clean_outer_quotes(data["quote"])}” ({card_source})')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
 
@@ -211,7 +244,7 @@ def build_threads_post(data: dict) -> str | None:
     text = "\n\n".join(parts)
     if len(text) > 500:
         # Keep auto-derived Threads post strictly <= 500 chars
-        short_parts = [p for p in (hook, f'“{data["quote"].strip()}” ({data["source"].strip()})' if data.get("quote") and data.get("source") else "", loc_line) if p]
+        short_parts = [p for p in (hook, f'“{clean_outer_quotes(data["quote"])}” ({card_source})' if data.get("quote") and card_source else "", loc_line) if p]
         text = "\n\n".join(short_parts)
         if len(text) > 500:
             text = text[:497].rstrip() + "..."
@@ -232,10 +265,19 @@ def build_fb_post(data: dict) -> str | None:
         return cap.strip() + "\n"
 
     parts = []
-    for key in ("hook", "body", "reflection", "cta"):
+    for key in ("hook", "body"):
         val = cap.get(key, "").strip()
         if val:
             parts.append(val)
+    expl = (cap.get("explanation") or "").replace("\r\n", "\n").strip()
+    if expl:
+        parts.append(f"Penjelasan:\n{expl}")
+    for key in ("reflection", "cta"):
+        val = cap.get(key, "").strip()
+        if val:
+            parts.append(val)
+
+    parts.extend(format_attribution_lines(data, "\n".join(parts)))
 
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
@@ -266,14 +308,21 @@ def build_wa_channel_post(data: dict) -> str | None:
     if headline:
         parts.append(f"*{headline}*")
 
-    if data.get("quote") and data.get("source"):
-        parts.append(f'“{data["quote"].strip()}”\n— {data["source"].strip()}')
+    card_source = format_card_source(data)
+    if data.get("quote") and card_source:
+        parts.append(f'“{clean_outer_quotes(data["quote"])}”\n— {card_source}')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
+
+    expl = (cap.get("explanation") or "").replace("\r\n", "\n").strip()
+    if expl:
+        parts.append(f"Penjelasan:\n{expl}")
 
     reflection = cap.get("reflection", "").strip() or data.get("note", "").strip()
     if reflection:
         parts.append(reflection)
+
+    parts.extend(format_attribution_lines(data, "\n".join(parts)))
 
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
@@ -284,29 +333,31 @@ def build_wa_channel_post(data: dict) -> str | None:
 
 def build_single(data: dict) -> str:
     template = (ASSETS_DIR / "single_quote.html").read_text(encoding="utf-8")
-    img_path, theme_name = resolve_image_and_theme(data)
+    img_path, _theme_name = resolve_image_and_theme(data)
     img_uri = to_data_uri(img_path)
+    quote_clean = clean_outer_quotes(data["quote"])
+    note_clean = (data.get("note") or "").strip()
+    card_class = pick_card_size_class(data["headline"], quote_clean, note_clean)
     replacements = {
         "{{TAG}}": html.escape(data.get("tag", "PENGINGAT HARIAN")),
         "{{IMAGE_SRC}}": img_uri,
-        "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, get_place_data(data)),
+        "{{CARD_CLASS}}": card_class,
         "{{HEADLINE}}": html.escape(data["headline"]),
-        "{{QUOTE}}": html.escape(data["quote"]),
-        "{{SOURCE}}": html.escape(data["source"]),
-        "{{NOTE}}": html.escape(data.get("note", "")),
+        "{{QUOTE}}": html.escape(quote_clean),
+        "{{SOURCE}}": html.escape(format_card_source(data)),
+        "{{NOTE}}": html.escape(note_clean),
     }
     for k, v in replacements.items():
         template = template.replace(k, v)
     return template
 
 
-def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place: dict | None) -> str:
+def build_carousel_slide(tag: str, default_theme: str, slide: dict, _global_place: dict | None) -> str:
     template = (ASSETS_DIR / "carousel_slide.html").read_text(encoding="utf-8")
     slide_type = slide.get("type", "content")
-    img_path, theme_name = resolve_image_and_theme(slide, default_theme=default_theme)
+    img_path, _theme_name = resolve_image_and_theme(slide, default_theme=default_theme)
     img_uri = to_data_uri(img_path)
-    place_data = get_place_data(slide) or global_place
-    signboard_html = build_signboard_html(theme_name, place_data)
+    card_class = pick_card_size_class(slide.get("headline", ""), slide.get("quote", ""), slide.get("subtitle", ""))
 
     if slide_type == "cover":
         body_html = f"""
@@ -328,8 +379,8 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
         {step_html}
         <h1 class="headline">{html.escape(slide['headline'])}</h1>
         <div class="quote-box">
-          <p class="quote-text">“{html.escape(slide['quote'])}”</p>
-          <div class="quote-source">— {html.escape(slide['source'])}</div>
+          <p class="quote-text">“{html.escape(clean_outer_quotes(slide['quote']))}”</p>
+          <div class="quote-source">— {html.escape(format_card_source(slide))}</div>
         </div>
         """
         footer_right = "Swipe →"
@@ -337,7 +388,7 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
     return (
         template.replace("{{TAG}}", html.escape(tag))
         .replace("{{IMAGE_SRC}}", img_uri)
-        .replace("{{SIGNBOARD_HTML}}", signboard_html)
+        .replace("{{CARD_CLASS}}", card_class)
         .replace("{{BODY_HTML}}", body_html)
         .replace("{{FOOTER_RIGHT}}", footer_right)
     )
@@ -387,6 +438,17 @@ def main() -> None:
             out_path = out_dir / filename
             out_path.write_text(content, encoding="utf-8")
             print(f"Generated: {out_path}")
+
+    if any(data.get(k) for k in ("source_provider", "source_attribution", "explanation_url")):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        meta_path = out_dir / "source_meta.json"
+        meta = {
+            "source_provider": data.get("source_provider", ""),
+            "source_attribution": data.get("source_attribution", ""),
+            "explanation_url": data.get("explanation_url", ""),
+        }
+        meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Generated: {meta_path}")
 
 
 if __name__ == "__main__":

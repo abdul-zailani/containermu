@@ -6,7 +6,7 @@
   <title>Containermu Carousel Slide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -15,7 +15,7 @@
       position: relative;
       background-color: #F4EFE6;
       color: #1C1E21;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Inter', 'Noto Naskh Arabic', 'Amiri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
     }
     .bg-scene {
@@ -32,7 +32,7 @@
       z-index: 1;
       width: 100%;
       height: 100%;
-      padding: 40px 42px 36px 42px;
+      padding: 36px 34px 32px 34px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -86,7 +86,7 @@
       margin-bottom: 12px;
     }
     .headline {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Noto Naskh Arabic', 'Amiri', sans-serif;
       font-weight: 800;
       font-size: 66px;
       line-height: 1.11;
@@ -116,103 +116,53 @@
       color: #4F545B;
       font-weight: 500;
     }
-    .in-scene-sign {
-      position: absolute;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: none;
-      overflow: hidden;
+    .glass-card.card--medium {
+      padding: 30px 36px 32px 36px;
     }
-    .sign-jalanan-iklan {
-      left: 788px;
-      top: 822px;
-      width: 224px;
-      height: 112px;
-      padding: 8px 12px;
-      transform: rotate(-1.5deg);
+    .glass-card.card--medium .top-bar {
+      margin-bottom: 16px;
     }
-    .sign-jalanan-iklan .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #1C1E21;
-      margin-bottom: 4px;
+    .glass-card.card--medium .headline {
+      font-size: 42px;
+      margin-bottom: 14px;
     }
-    .sign-jalanan-iklan .sign-promo {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #B56345;
+    .glass-card.card--medium .quote-text {
+      font-size: 31px;
+      line-height: 1.38;
     }
-    .sign-pom-bensin {
-      left: 798px;
-      top: 836px;
-      width: 242px;
-      height: 110px;
-      padding: 8px 14px;
-      transform: rotate(-1deg);
-      flex-direction: column;
-      gap: 4px;
+    .glass-card.card--long {
+      padding: 26px 32px 28px 32px;
     }
-    .sign-pom-bensin .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 19px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #1C1E21;
+    .glass-card.card--long .top-bar {
+      margin-bottom: 12px;
     }
-    .sign-pom-bensin .sign-promo {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #B56345;
+    .glass-card.card--long .headline {
+      font-size: 35px;
+      margin-bottom: 12px;
     }
-    .sign-tempat-makan {
-      left: 654px;
-      top: 752px;
-      width: 298px;
-      height: 82px;
-      padding: 8px 14px;
-      gap: 4px;
+    .glass-card.card--long .quote-text {
+      font-size: 29.5px;
+      line-height: 1.36;
     }
-    .sign-tempat-makan .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #24170D;
+    .glass-card.card--long .quote-source {
+      font-size: 19.5px;
     }
-    .sign-tempat-makan .sign-promo {
-      font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #422B1A;
+    .glass-card.card--xl {
+      padding: 22px 28px 24px 28px;
     }
-    .sign-masjid {
-      left: 830px;
-      top: 1015px;
-      width: 196px;
-      height: 92px;
-      padding: 6px 12px;
-      gap: 4px;
+    .glass-card.card--xl .top-bar {
+      margin-bottom: 10px;
     }
-    .sign-masjid .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #24170D;
+    .glass-card.card--xl .headline {
+      font-size: 29px;
+      margin-bottom: 10px;
     }
-    .sign-masjid .sign-promo {
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #4E5D4E;
+    .glass-card.card--xl .quote-text {
+      font-size: 28.5px;
+      line-height: 1.35;
+    }
+    .glass-card.card--xl .quote-source {
+      font-size: 19.5px;
     }
     .bottom-footer {
       display: flex;
@@ -236,10 +186,9 @@
 </head>
 <body>
   <img class="bg-scene" src="{{IMAGE_SRC}}" alt="Containermu family Vespa theme" />
-  {{SIGNBOARD_HTML}}
 
   <div class="layout">
-    <div class="glass-card">
+    <div class="glass-card {{CARD_CLASS}}">
       <div class="top-bar">
         <div class="brand-pill">
           <span class="brand-dot"></span>
@@ -256,12 +205,12 @@
       <span class="footer-right">{{FOOTER_RIGHT}}</span>
     </div>
   </div>
-
   <script>
     (function () {
-      var MAX_CARD_BOTTOM = 540;
       var card = document.querySelector('.glass-card');
       if (!card) return;
+      var isLong = card.classList.contains('card--xl') || card.classList.contains('card--long');
+      var MAX_CARD_BOTTOM = isLong ? 620 : 560;
       var targets = ['.step-badge', '.headline', '.quote-text', '.quote-source', '.subtitle']
         .map(function (sel) { return card.querySelector(sel); })
         .filter(Boolean);
@@ -275,12 +224,14 @@
         targets.forEach(function (el, i) { el.style.fontSize = baseSizes[i] + 'px'; });
 
         if (card.getBoundingClientRect().bottom <= MAX_CARD_BOTTOM) return;
-        card.style.paddingTop = '28px';
-        card.style.paddingBottom = '32px';
+        card.style.paddingTop = '24px';
+        card.style.paddingBottom = '26px';
 
-        for (var scale = 0.98; scale >= 0.78; scale -= 0.02) {
+        for (var scale = 0.98; scale >= 0.80; scale -= 0.02) {
           targets.forEach(function (el, i) {
-            el.style.fontSize = (baseSizes[i] * scale).toFixed(2) + 'px';
+            var next = baseSizes[i] * scale;
+            if (el.classList.contains('quote-text') && next < 25) next = 25;
+            el.style.fontSize = next.toFixed(2) + 'px';
           });
           if (card.getBoundingClientRect().bottom <= MAX_CARD_BOTTOM) break;
         }

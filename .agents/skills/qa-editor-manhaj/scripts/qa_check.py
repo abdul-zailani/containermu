@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -31,6 +32,8 @@ def check_dir(out_dir: Path) -> tuple[list[str], list[str]]:
             first_line = ig_text.splitlines()[0].strip()
             if len(first_line) > 125:
                 warnings.append(f"Hook IG {len(first_line)} karakter (>125, rawan terpotong 'More...').")
+            if len(ig_text) > 2200:
+                errors.append(f"caption_ig.txt {len(ig_text)} karakter (maks. 2200).")
             tags = HASHTAG_RE.findall(ig_text)
             if len(tags) > 5:
                 errors.append(f"Hashtag IG berjumlah {len(tags)} (maks. 5): {' '.join(tags)}")
@@ -68,6 +71,29 @@ def check_dir(out_dir: Path) -> tuple[list[str], list[str]]:
         wa_tags = HASHTAG_RE.findall(wa_text)
         if wa_tags:
             errors.append(f"post_wa_channel.txt tidak boleh memakai hashtag: {' '.join(wa_tags)}")
+
+    # Attribution check when source_meta.json is present
+    meta_path = out_dir / "source_meta.json"
+    if meta_path.exists():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        provider = (meta.get("source_provider") or "").lower()
+        attr = meta.get("source_attribution") or ""
+        ig_body = ig_path.read_text(encoding="utf-8") if ig_path.exists() else ""
+        if provider == "quranenc":
+            if "Sumber: QuranEnc.com" not in attr or "v" not in attr:
+                errors.append("Atribusi QuranEnc wajib mencantumkan nama terjemahan, versi, dan 'Sumber: QuranEnc.com'.")
+            if "Sumber: QuranEnc.com" not in ig_body:
+                errors.append("caption_ig.txt wajib mencantumkan 'Sumber: QuranEnc.com'.")
+        elif provider == "hadeethenc":
+            if "Sumber: HadeethEnc.com" not in attr:
+                errors.append("Atribusi HadeethEnc wajib mencantumkan 'Sumber: HadeethEnc.com'.")
+            if "Sumber: HadeethEnc.com" not in ig_body:
+                errors.append("caption_ig.txt wajib mencantumkan 'Sumber: HadeethEnc.com'.")
+        elif provider == "islamhouse":
+            if "Sumber: IslamHouse.com" not in attr:
+                errors.append("Atribusi IslamHouse wajib mencantumkan judul, 'Sumber: IslamHouse.com', dan tautan.")
+            if "Sumber: IslamHouse.com" not in ig_body:
+                errors.append("caption_ig.txt wajib mencantumkan 'Sumber: IslamHouse.com'.")
 
     return errors, warnings
 

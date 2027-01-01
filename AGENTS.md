@@ -14,7 +14,12 @@ Repositori ini berisi tooling, aset brand, dan **Antigravity Skills** untuk meng
 Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Wajib Melalui `dalil-validator`:** Cek keabsahan sumber dan pastikan `dalil_id` belum pernah digunakan di `data/posted-history.json`.
 - **Wajib Takhrij Jelas:** Cantumkan nama perawi dan nomor hadist/kitab rujukan (contoh: *HR. Bukhari no. 6464 & Muslim no. 783*, atau keterangan derajat dari ulama ahli hadist seperti *Shahih menurut Syaikh Al-Albani*).
-- **Ayat Al-Qur'an:** Verifikasi teks Arab & terjemahan resmi melalui `dalil_registry.py verify-quran`. Jangan menebak atau memparafrase ayat dari ingatan.
+- **Ayat Al-Qur'an:** Verifikasi teks Arab & terjemahan resmi melalui `dalil_registry.py verify-quran` (mendukung **QuranEnc** `indonesian_affairs` v1.0.1 & `indonesian_sabiq` v1.1.3 serta `equran.id`, dengan cache lokal di `data/cache/`). Jangan menebak atau memparafrase ayat dari ingatan.
+- **Hadist via HadeethEnc:** Gunakan `dalil_registry.py verify-hadith` / `search-hadith` (atau SQLite lokal di `data/cache/`).
+- **Kepatuhan Izin Tertulis IslamHouse / QuranEnc / HadeethEnc:**
+  - Teks yang diambil dari QuranEnc/HadeethEnc/IslamHouse harus dikutip **persis apa adanya** — AI **tidak boleh** menerjemahkan, meringkas, atau menjelaskan ulang teks mereka (penjelasan hadist ditampilkan utuh atau cukup diberi tautannya).
+  - Atribusi wajib tampil **di gambar/video AND caption**: nama terjemahan + versi + `Sumber: QuranEnc.com` (ayat), `Sumber: HadeethEnc.com` (hadis), atau judul + `Sumber: IslamHouse.com` + tautan (artikel).
+  - **Jangan** commit atau mendistribusikan ulang berkas data/cache mentah mereka ke repositori Git terbuka (`data/cache/` & `*.sqlite` di-ignore).
 - **Hanya Shahih atau Hasan:** Dilarang memakai hadist *dhaif* (lemah), *maudhu'* (palsu), atau kutipan tanpa asal-usul jelas. Dilarang mengarang nomor hadist.
 - **Kutipan Ulama / Atsar:** Diperbolehkan mengutip perkataan Salafush Shalih atau ulama mu'tabar (misalnya Ibnu Qayyim al-Jauziyyah, Ibnul Jauzi, Syaikh Bin Baz, Syaikh Utsaimin) dengan menyebutkan nama ulama/kitabnya.
 
@@ -33,13 +38,12 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Gaya Visual Kanonis:** **Warm Flat Lo-Fi Clean Illustration** dengan kartu kaca bersih (*frosted glass card*) di atas langit kosong (~60% area atas) pada kanvas `1080x1350` (`4:5` universal).
 - **Karakter Signature (`Faceless`):** Keluarga Muslim 4 orang tanpa wajah (Ayah, Ibu berhijab/gamis rapi, 2 anak perempuan usia 5 & 3 tahun berhijab kecil & helm anak) bersama **Vespa PX klasik bersespan (*sidecar*)** warna *sage green*/*cream*.
 - **Palet Warna:** *Warm Off-White* `#F7F5F0`, *Soft Sand* `#EAE5DC`, *Charcoal* `#1C1E21`, *Sage Olive* `#4E5D4E`, *Warm Terracotta* `#B56345`.
-- **6 Preset Tema Plug-and-Play** (di `.agents/skills/meta-post-renderer/assets/themes/`):
-  - **Rotasi otomatis (`"theme": "auto"`, default — 4 tema berpapan polos kosong):** `jalanan-iklan`, `pom-bensin`, `tempat-makan`, dan `masjid`.
-  - **Pilihan manual (tanpa papan reklame):** `morning-ride` dan `golden-hour`.
-- **Aturan Tempat / Promosi UMKM & Google Maps Opsional:**
-  - Semua template default dibiarkan **polos kosong**.
-  - Jika user menyebutkan nama tempat/masjid/UMKM di sesi chat, isi blok opsional `"place"` (`name`, opsional `promo`). Teks tempat/promo hanya tampil **di dalam papan ilustrasi** — **jangan** menaruh teks promosi iklan di dalam caption.
-  - Jika user melampirkan alamat/link Google Maps, isi `place.address` dan/atau `place.gmaps_url` agar otomatis tampil sebagai `📍` di caption (di atas hashtag).
+- **6 Preset Tema Plug-and-Play** (di `.agents/skills/meta-post-renderer/assets/themes/` — seluruhnya bersih tanpa papan reklame/nama):
+  - **Rotasi otomatis (`"theme": "auto"`, default):** `jalanan-iklan`, `pom-bensin`, `tempat-makan`, dan `masjid`.
+  - **Pilihan manual:** `morning-ride` dan `golden-hour`.
+- **Aturan Lokasi & Google Maps Opsional:**
+  - Seluruh ilustrasi tema dibiarkan bersih tanpa papan reklame.
+  - Jika user melampirkan alamat/link Google Maps pada `"place"`, isi `place.address` dan/atau `place.gmaps_url` agar tampil sebagai `📍` di caption (di atas hashtag).
 - **Audio Feed & Reels/Video:** **Tanpa musik atau instrumen.** Gunakan **murottal Al-Qur'an** (tanpa BGM/instrumen), suara asli mesin Vespa, *ambient* jalanan, atau *voiceover* tenang. Saat merekomendasikan ayat/murottal, selalu verifikasi via `dalil_registry.py verify-quran`.
 
 ## 5. Lean Team & Pipeline Kerja Standar (End-to-End)

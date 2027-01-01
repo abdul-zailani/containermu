@@ -22,10 +22,12 @@ Pemeriksaan yang dilakukan:
 3. `post_threads.txt`: panjang total **≤500 karakter** dan tanpa *hashtag wall*.
 4. `post_fb.txt`: jumlah hashtag **≤4**.
 5. `post_wa_channel.txt`: **0 hashtag**.
+6. Jika `source_meta.json` ada, memeriksa atribusi wajib pada caption & metadata (`Sumber: QuranEnc.com` + nama terjemahan & versi, `Sumber: HadeethEnc.com`, atau judul + `Sumber: IslamHouse.com` + tautan).
 
 ## Checklist Manual Editor
 
-- Dalil terverifikasi (Al-Qur'an via `verify-quran` atau hadist Shahih/Hasan di `data/dalil-bank.json`), bebas duplikat.
+- Dalil terverifikasi (Al-Qur'an via `verify-quran` atau hadist Shahih/Hasan via `verify-hadith` / `data/dalil-bank.json`), bebas duplikat.
+- Jika memakai konten **QuranEnc / HadeethEnc / IslamHouse**: teks dikutip **apa adanya** (tidak diringkas/diterjemahkan ulang oleh AI), atribusi sumber tampil **pada gambar/video** sekaligus caption, dan syarah HadeethEnc tidak diringkas (tampilkan utuh atau beri tautan).
 - Pendekatan sesuai manhaj Salafush Shalih, lembut, tanpa debat khilafiyah/labelisasi.
 - Teks kartu visual & hook **universal/*timeless*** (cerita momen spesifik hanya di isi caption).
 - Gaya bahasa alami (sudah lewat `ig-humanizer`), visual *faceless* rapi, dan *safe-zone* kanan bawah aman dari ikon *mute* IG.

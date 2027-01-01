@@ -6,7 +6,7 @@
   <title>Containermu Single Quote</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -19,7 +19,7 @@
       position: relative;
       background-color: #F4EFE6;
       color: #1C1E21;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Inter', 'Noto Naskh Arabic', 'Amiri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
     }
     .bg-scene {
@@ -36,7 +36,7 @@
       z-index: 1;
       width: 100%;
       height: 100%;
-      padding: 40px 42px 36px 42px;
+      padding: 36px 34px 32px 34px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -83,7 +83,7 @@
       border-radius: 999px;
     }
     .headline {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Noto Naskh Arabic', 'Amiri', sans-serif;
       font-weight: 800;
       font-size: 62px;
       line-height: 1.12;
@@ -100,7 +100,7 @@
       font-size: 36px;
       line-height: 1.40;
       font-weight: 500;
-      color: #24272C;
+      color: #1C1E21;
       margin-bottom: 10px;
     }
     .quote-source {
@@ -109,109 +109,83 @@
       color: #4E5D4E;
     }
     .note-text {
-      font-size: 26px;
+      font-size: 25px;
       line-height: 1.40;
       color: #4F545B;
       font-weight: 400;
       margin-top: 6px;
     }
-    .in-scene-sign {
-      position: absolute;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      pointer-events: none;
-      overflow: hidden;
+    .note-text:empty {
+      display: none;
     }
-    .sign-jalanan-iklan {
-      left: 788px;
-      top: 822px;
-      width: 224px;
-      height: 112px;
-      padding: 8px 12px;
-      transform: rotate(-1.5deg);
+    .glass-card.card--medium {
+      padding: 30px 36px 32px 36px;
     }
-    .sign-jalanan-iklan .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    .glass-card.card--medium .top-bar {
+      margin-bottom: 16px;
+    }
+    .glass-card.card--medium .headline {
+      font-size: 40px;
+      margin-bottom: 14px;
+    }
+    .glass-card.card--medium .quote-text {
+      font-size: 31px;
+      line-height: 1.38;
+      margin-bottom: 10px;
+    }
+    .glass-card.card--medium .quote-source {
       font-size: 20px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #1C1E21;
-      margin-bottom: 4px;
     }
-    .sign-jalanan-iklan .sign-promo {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #B56345;
+    .glass-card.card--long {
+      padding: 26px 32px 28px 32px;
     }
-    .sign-pom-bensin {
-      left: 798px;
-      top: 836px;
-      width: 242px;
-      height: 110px;
-      padding: 8px 14px;
-      transform: rotate(-1deg);
-      flex-direction: column;
-      gap: 4px;
+    .glass-card.card--long .top-bar {
+      margin-bottom: 12px;
     }
-    .sign-pom-bensin .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    .glass-card.card--long .headline {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+    .glass-card.card--long .quote-box {
+      margin-bottom: 10px;
+    }
+    .glass-card.card--long .quote-text {
+      font-size: 29.5px;
+      line-height: 1.36;
+      margin-bottom: 10px;
+    }
+    .glass-card.card--long .quote-source {
+      font-size: 19.5px;
+    }
+    .glass-card.card--long .note-text {
+      font-size: 20px;
+      line-height: 1.36;
+    }
+    .glass-card.card--xl {
+      padding: 22px 28px 24px 28px;
+    }
+    .glass-card.card--xl .top-bar {
+      margin-bottom: 10px;
+    }
+    .glass-card.card--xl .headline {
+      font-size: 29px;
+      margin-bottom: 10px;
+    }
+    .glass-card.card--xl .quote-box {
+      padding-left: 20px;
+      margin-bottom: 6px;
+    }
+    .glass-card.card--xl .quote-text {
+      font-size: 28.5px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+    .glass-card.card--xl .quote-source {
+      font-size: 19.5px;
+    }
+    .glass-card.card--xl .note-text {
       font-size: 19px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #1C1E21;
-    }
-    .sign-pom-bensin .sign-promo {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #B56345;
-    }
-    .sign-tempat-makan {
-      left: 654px;
-      top: 752px;
-      width: 298px;
-      height: 82px;
-      padding: 8px 14px;
-      gap: 4px;
-    }
-    .sign-tempat-makan .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #24170D;
-    }
-    .sign-tempat-makan .sign-promo {
-      font-size: 13.5px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #422B1A;
-    }
-    .sign-masjid {
-      left: 830px;
-      top: 1015px;
-      width: 196px;
-      height: 92px;
-      padding: 6px 12px;
-      gap: 4px;
-    }
-    .sign-masjid .sign-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #24170D;
-    }
-    .sign-masjid .sign-promo {
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: #4E5D4E;
+      line-height: 1.34;
     }
     .bottom-footer {
       display: flex;
@@ -235,10 +209,9 @@
 </head>
 <body>
   <img class="bg-scene" src="{{IMAGE_SRC}}" alt="Containermu family Vespa theme" />
-  {{SIGNBOARD_HTML}}
 
   <div class="layout">
-    <div class="glass-card">
+    <div class="glass-card {{CARD_CLASS}}">
       <div class="top-bar">
         <div class="brand-pill">
           <span class="brand-dot"></span>
@@ -262,12 +235,12 @@
       <span class="footer-right">Save &amp; Share</span>
     </div>
   </div>
-
   <script>
     (function () {
-      var MAX_CARD_BOTTOM = 540;
       var card = document.querySelector('.glass-card');
       if (!card) return;
+      var isLong = card.classList.contains('card--xl') || card.classList.contains('card--long');
+      var MAX_CARD_BOTTOM = isLong ? 620 : 560;
       var targets = ['.headline', '.quote-text', '.quote-source', '.note-text']
         .map(function (sel) { return card.querySelector(sel); })
         .filter(Boolean);
@@ -281,12 +254,14 @@
         targets.forEach(function (el, i) { el.style.fontSize = baseSizes[i] + 'px'; });
 
         if (card.getBoundingClientRect().bottom <= MAX_CARD_BOTTOM) return;
-        card.style.paddingTop = '28px';
-        card.style.paddingBottom = '30px';
+        card.style.paddingTop = '24px';
+        card.style.paddingBottom = '26px';
 
-        for (var scale = 0.98; scale >= 0.78; scale -= 0.02) {
+        for (var scale = 0.98; scale >= 0.80; scale -= 0.02) {
           targets.forEach(function (el, i) {
-            el.style.fontSize = (baseSizes[i] * scale).toFixed(2) + 'px';
+            var next = baseSizes[i] * scale;
+            if (el.classList.contains('quote-text') && next < 25) next = 25;
+            el.style.fontSize = next.toFixed(2) + 'px';
           });
           if (card.getBoundingClientRect().bottom <= MAX_CARD_BOTTOM) break;
         }
