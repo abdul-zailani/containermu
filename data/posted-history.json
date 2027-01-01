@@ -122,6 +122,14 @@
       "theme": "jalanan-iklan",
       "status": "sent-telegram",
       "created_at": "2026-12-31T12:30:09Z"
+    },
+    {
+      "dalil_id": "bukhari-13",
+      "headline": "Doakan Kebaikan untuk Saudaramu.",
+      "format": "single",
+      "theme": "pom-bensin",
+      "status": "sent-telegram",
+      "created_at": "2027-01-01T00:00:07Z"
     }
   ]
 }
