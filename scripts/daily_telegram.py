@@ -128,17 +128,20 @@ def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_ch
                 full_text = h["hadeeth"].strip()
                 card_quote = extract_verbatim_sabda(full_text)
                 if len(card_quote) <= max_card_chars:
+                    tag, headline, hook = dalil_registry.pick_editorial_framing(
+                        h.get("title", ""), full_text, cat, index_seed=len(used_ids)
+                    )
                     entry = {
                         "id": dalil_id,
                         "type": "hadist",
-                        "theme_tag": theme_tag,
+                        "theme_tag": tag,
                         "provider": "hadeethenc",
                         "hadeethenc_id": hid,
                         "source": attr,
                         "grade": (h.get("grade") or "").strip(),
                         "headline": headline,
                         "note": "",
-                        "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
+                        "hook": hook,
                         "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
                         "cta": "Simpan & bagikan pengingat ini.",
                         "reference_url": h["explanation_url"],

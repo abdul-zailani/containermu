@@ -194,6 +194,50 @@ def save_entry_to_bank(entry: dict) -> bool:
     return True
 
 
+TOPIC_HEADLINES = [
+    (("syirik", "sekutu", "tauhid", "ikhlas"), ("TAUHID & IKHLAS", "Menjaga Kemurnian Tauhid.", "Bekal paling berharga adalah hati yang bersih dari kesyirikan.")),
+    (("kubur", "guluw", "berlebihan"), ("AKIDAH & ADAB", "Menjaga Batas Adab & Ibadah.", "Cinta yang benar selalu berjalan sesuai tuntunan syariat.")),
+    (("orang tua", "ibu", "ayah"), ("BAKTI ORANG TUA", "Menjaga Adab pada Orang Tua.", "Ridha Allah dekat dengan bakti dan lembutnya lisan pada orang tua.")),
+    (("sumpah", "dusta", "lisan"), ("MENJAGA LISAN", "Berhati-hati Menjaga Lisan.", "Setiap ucapan ada hisabnya — jaga lisan sebelum terucap.")),
+    (("marah", "amarah", "sabar"), ("AKHLAK MULIA", "Tenang, Sabar, dan Tahan Diri.", "Ketenangan hati selalu lebih kuat daripada luapan emosi.")),
+    (("shalat", "salat", "masjid", "jamaah"), ("SHALAT BERJAMAAH", "Menjaga Waktu Shalat.", "Sesibuk apa pun perjalanan, jangan sampai shalat tertunda.")),
+    (("jalan", "safar", "perjalanan"), ("ADAB DI JALAN", "Santun di Jalan, Berkah di Tujuan.", "Adab di perjalanan cerminan hati yang terjaga.")),
+    (("doa", "zikir", "istigfar"), ("ZIKIR & DOA", "Tenangkan Hati dengan Zikir.", "Langkah terasa lebih ringan saat lisan basah dengan zikir.")),
+]
+
+DEFAULT_HEADLINE_ROTATION = {
+    "5": [
+        ("ADAB & KEUTAMAAN", "Mutiara Adab & Keutamaan."),
+        ("PENGINGAT SUNNAH", "Bekal Langkah yang Berkah."),
+        ("AKHLAK HARIAN", "Nasihat Indah dari Sunnah."),
+        ("TAZKIYATUN NAFS", "Menjaga Hati di Setiap Perjalanan."),
+    ],
+    "3": [
+        ("AKIDAH & TAUHID", "Menjaga Kemurnian Akidah."),
+        ("IMAN & SYARIAT", "Kuatkan Iman dalam Keseharian."),
+        ("TAUHID & IKHLAS", "Luruskan Niat karena Allah."),
+    ],
+}
+
+DEFAULT_HOOKS = [
+    "Pengingat singkat dari hadis shahih untuk menemani langkah hari ini.",
+    "Berhenti sejenak di tengah sibuknya hari, resapi pengingat ini.",
+    "Bekal hati sebelum melanjutkan perjalanan dan aktivitas hari ini.",
+    "Satu pengingat sunnah yang ringan di lisan, dalam di hati.",
+]
+
+
+def pick_editorial_framing(title: str, full_text: str, category_id: str, index_seed: int = 0) -> tuple[str, str, str]:
+    haystack = f"{title} {full_text}".lower()
+    for keywords, (tag, headline, hook) in TOPIC_HEADLINES:
+        if any(kw in haystack for kw in keywords):
+            return tag, headline, hook
+    pool = DEFAULT_HEADLINE_ROTATION.get(category_id, DEFAULT_HEADLINE_ROTATION["5"])
+    tag, headline = pool[index_seed % len(pool)]
+    hook = DEFAULT_HOOKS[index_seed % len(DEFAULT_HOOKS)]
+    return tag, headline, hook
+
+
 def is_bukhari_muslim(attribution: str) -> bool:
     low = (attribution or "").lower()
     return any(k in low for k in ("bukhari", "bukhārī", "muslim", "muttafaqun"))
@@ -258,17 +302,18 @@ def cmd_populate_bank(args) -> int:
                         continue
                     if len(h["hadeeth"]) > args.max_chars:
                         continue
+                    tag, headline, hook = pick_editorial_framing(h.get("title", ""), h["hadeeth"], cat, index_seed=added)
                     entry = {
                         "id": did,
                         "type": "hadist",
-                        "theme_tag": theme_tag,
+                        "theme_tag": tag,
                         "provider": "hadeethenc",
                         "hadeethenc_id": hid,
                         "source": attr,
                         "grade": (h.get("grade") or "").strip(),
                         "headline": headline,
                         "note": "",
-                        "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
+                        "hook": hook,
                         "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
                         "cta": "Simpan & bagikan pengingat ini.",
                         "reference_url": h["explanation_url"],
