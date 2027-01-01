@@ -138,6 +138,25 @@ def get_hashtags(data: dict, cap: dict) -> list[str]:
     return list(hashtags)
 
 
+def format_card_source(item: dict) -> str:
+    source = (item.get("source") or "").strip()
+    attr = (item.get("source_attribution") or "").strip()
+    if attr and attr not in source:
+        return f"{source} · {attr}" if source else attr
+    return source
+
+
+def format_attribution_lines(data: dict, existing_text: str) -> list[str]:
+    lines: list[str] = []
+    attr = (data.get("source_attribution") or "").strip()
+    if attr and attr not in existing_text:
+        lines.append(attr)
+    expl_url = (data.get("explanation_url") or "").strip()
+    if expl_url and expl_url not in existing_text:
+        lines.append(f"Penjelasan utuh: {expl_url}")
+    return lines
+
+
 def build_ig_caption(data: dict) -> str | None:
     cap = data.get("caption")
     if not cap:
@@ -158,6 +177,8 @@ def build_ig_caption(data: dict) -> str | None:
         parts.append(cap["reflection"].strip())
     if cap.get("cta"):
         parts.append(cap["cta"].strip())
+
+    parts.extend(format_attribution_lines(data, "\n".join(parts)))
 
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
@@ -195,8 +216,9 @@ def build_threads_post(data: dict) -> str | None:
     if hook:
         parts.append(hook)
 
-    if data.get("quote") and data.get("source"):
-        parts.append(f'“{data["quote"].strip()}” ({data["source"].strip()})')
+    card_source = format_card_source(data)
+    if data.get("quote") and card_source:
+        parts.append(f'“{data["quote"].strip()}” ({card_source})')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
 
@@ -211,7 +233,7 @@ def build_threads_post(data: dict) -> str | None:
     text = "\n\n".join(parts)
     if len(text) > 500:
         # Keep auto-derived Threads post strictly <= 500 chars
-        short_parts = [p for p in (hook, f'“{data["quote"].strip()}” ({data["source"].strip()})' if data.get("quote") and data.get("source") else "", loc_line) if p]
+        short_parts = [p for p in (hook, f'“{data["quote"].strip()}” ({card_source})' if data.get("quote") and card_source else "", loc_line) if p]
         text = "\n\n".join(short_parts)
         if len(text) > 500:
             text = text[:497].rstrip() + "..."
@@ -236,6 +258,8 @@ def build_fb_post(data: dict) -> str | None:
         val = cap.get(key, "").strip()
         if val:
             parts.append(val)
+
+    parts.extend(format_attribution_lines(data, "\n".join(parts)))
 
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
@@ -266,14 +290,17 @@ def build_wa_channel_post(data: dict) -> str | None:
     if headline:
         parts.append(f"*{headline}*")
 
-    if data.get("quote") and data.get("source"):
-        parts.append(f'“{data["quote"].strip()}”\n— {data["source"].strip()}')
+    card_source = format_card_source(data)
+    if data.get("quote") and card_source:
+        parts.append(f'“{data["quote"].strip()}”\n— {card_source}')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
 
     reflection = cap.get("reflection", "").strip() or data.get("note", "").strip()
     if reflection:
         parts.append(reflection)
+
+    parts.extend(format_attribution_lines(data, "\n".join(parts)))
 
     loc_line = format_location_line(get_place_data(data), include_url=True)
     if loc_line:
@@ -292,7 +319,7 @@ def build_single(data: dict) -> str:
         "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, get_place_data(data)),
         "{{HEADLINE}}": html.escape(data["headline"]),
         "{{QUOTE}}": html.escape(data["quote"]),
-        "{{SOURCE}}": html.escape(data["source"]),
+        "{{SOURCE}}": html.escape(format_card_source(data)),
         "{{NOTE}}": html.escape(data.get("note", "")),
     }
     for k, v in replacements.items():
@@ -329,7 +356,7 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
         <h1 class="headline">{html.escape(slide['headline'])}</h1>
         <div class="quote-box">
           <p class="quote-text">“{html.escape(slide['quote'])}”</p>
-          <div class="quote-source">— {html.escape(slide['source'])}</div>
+          <div class="quote-source">— {html.escape(format_card_source(slide))}</div>
         </div>
         """
         footer_right = "Swipe →"
@@ -387,6 +414,17 @@ def main() -> None:
             out_path = out_dir / filename
             out_path.write_text(content, encoding="utf-8")
             print(f"Generated: {out_path}")
+
+    if any(data.get(k) for k in ("source_provider", "source_attribution", "explanation_url")):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        meta_path = out_dir / "source_meta.json"
+        meta = {
+            "source_provider": data.get("source_provider", ""),
+            "source_attribution": data.get("source_attribution", ""),
+            "explanation_url": data.get("explanation_url", ""),
+        }
+        meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Generated: {meta_path}")
 
 
 if __name__ == "__main__":

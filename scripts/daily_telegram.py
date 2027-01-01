@@ -38,20 +38,116 @@ def load_dotenv(path: Path) -> None:
             os.environ[key] = value
 
 
-def pick_dalil(requested_id: str | None) -> dict:
+def resolve_dalil_from_provider(dalil: dict) -> dict:
+    provider = (dalil.get("provider") or "").lower()
+    if not provider or (dalil.get("translation_id") and dalil.get("source_attribution")):
+        return dalil
+
+    sys.path.insert(0, str(REGISTRY_SCRIPT.parent))
+    import dalil_registry  # noqa: E402
+
+    resolved = dict(dalil)
+    if provider == "quranenc":
+        q = dalil_registry.fetch_quranenc_ayah(
+            int(dalil["surah"]),
+            int(dalil["ayah"]),
+            translation_key=dalil.get("translation_key", "indonesian_affairs"),
+        )
+        resolved.setdefault("translation_id", q["translation_id"])
+        resolved.setdefault("quote", q["translation_id"])
+        resolved.setdefault("source", q["source"])
+        resolved.setdefault("source_attribution", q["source_attribution"])
+        resolved.setdefault("reference_url", q["reference_url"])
+    elif provider == "hadeethenc":
+        h = dalil_registry.fetch_hadeethenc_one(str(dalil["hadeethenc_id"]))
+        resolved.setdefault("translation_id", h["hadeeth"])
+        resolved.setdefault("quote", h["hadeeth"])
+        resolved.setdefault("source", h["attribution"] or f"HadeethEnc #{h['hadeethenc_id']}")
+        resolved.setdefault("grade", h["grade"])
+        resolved.setdefault("source_attribution", h["source_attribution"])
+        resolved.setdefault("explanation_url", h["explanation_url"])
+    return resolved
+
+
+def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_chars: int = 320) -> dict:
+    sys.path.insert(0, str(REGISTRY_SCRIPT.parent))
+    import dalil_registry  # noqa: E402
+
+    for page in range(1, 11):
+        cache_path = dalil_registry.CACHE_DIR / "hadeethenc" / f"list_id_{category_id}_p{page}_n20.json"
+        url = (
+            f"https://hadeethenc.com/api/v1/hadeeths/list/?language=id"
+            f"&category_id={category_id}&page={page}&per_page=20"
+        )
+        payload = dalil_registry.fetch_json_cached(url, cache_path)
+        items = payload.get("data", [])
+        if not items:
+            break
+        for item in items:
+            hid = str(item["id"])
+            dalil_id = f"hadeethenc-{hid}"
+            if dalil_id in used_ids:
+                continue
+            h = dalil_registry.fetch_hadeethenc_one(hid)
+            text = h["hadeeth"].strip()
+            if len(text) <= max_chars:
+                title = (h.get("title") or "Pengingat Hadis Hari Ini").strip()
+                headline = title if len(title) <= 68 else title[:65].rstrip() + "..."
+                return {
+                    "id": dalil_id,
+                    "type": "hadist",
+                    "theme_tag": "ADAB & KEUTAMAAN",
+                    "provider": "hadeethenc",
+                    "hadeethenc_id": hid,
+                    "source": h["attribution"] or f"HadeethEnc #{hid}",
+                    "grade": h["grade"] or "Shahih/Hasan",
+                    "headline": headline,
+                    "quote": text,
+                    "translation_id": text,
+                    "note": "Baca penjelasan lengkap hadis ini melalui tautan sumber.",
+                    "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
+                    "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
+                    "cta": "Simpan & bagikan pengingat ini.",
+                    "source_attribution": h["source_attribution"],
+                    "explanation_url": h["explanation_url"],
+                }
+
+    raise SystemExit(
+        f"ERROR: Tidak ditemukan hadis HadeethEnc baru (kategori {category_id}) yang <= {max_chars} karakter."
+    )
+
+
+def pick_dalil(requested_id: str | None, source_mode: str = "auto", category_id: str = "5") -> dict:
     bank = json.loads(BANK_PATH.read_text(encoding="utf-8")).get("dalil", [])
     history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")).get("posts", [])
     used_ids = {p["dalil_id"] for p in history}
 
     if requested_id:
+        if requested_id.startswith("hadeethenc-"):
+            hid = requested_id.split("-", 1)[1]
+            return resolve_dalil_from_provider({
+                "id": requested_id,
+                "type": "hadist",
+                "theme_tag": "ADAB & KEUTAMAAN",
+                "provider": "hadeethenc",
+                "hadeethenc_id": hid,
+                "headline": "Pengingat Hadis Hari Ini.",
+                "note": "Baca penjelasan lengkap hadis ini melalui tautan sumber.",
+            })
         match = next((d for d in bank if d["id"] == requested_id), None)
         if not match:
             raise SystemExit(f"ERROR: dalil_id '{requested_id}' tidak ditemukan di {BANK_PATH}")
-        return match
+        return resolve_dalil_from_provider(match)
+
+    if source_mode == "hadeethenc":
+        return pick_from_hadeethenc(used_ids, category_id=category_id)
 
     for d in bank:
-        if d["id"] not in used_ids and d.get("headline") and d.get("quote"):
-            return d
+        if d["id"] not in used_ids and d.get("headline") and (d.get("quote") or d.get("provider")):
+            return resolve_dalil_from_provider(d)
+
+    if source_mode == "auto":
+        return pick_from_hadeethenc(used_ids, category_id=category_id)
 
     raise SystemExit(
         "ERROR: Semua dalil siap-render di data/dalil-bank.json sudah pernah digunakan. "
@@ -86,7 +182,7 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
     else:
         body = f'Rasulullah ﷺ bersabda:\n"{dalil["translation_id"]}"\n({dalil["source"]} — {dalil["grade"]})'
 
-    return {
+    payload = {
         "mode": "single",
         "theme": theme,
         "tag": dalil["theme_tag"],
@@ -101,6 +197,13 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
             "cta": cta,
         },
     }
+    if dalil.get("provider"):
+        payload["source_provider"] = dalil["provider"]
+    if dalil.get("source_attribution"):
+        payload["source_attribution"] = dalil["source_attribution"]
+    if dalil.get("explanation_url"):
+        payload["explanation_url"] = dalil["explanation_url"]
+    return payload
 
 
 def multipart_photo_request(url: str, chat_id: str, photo_path: Path, caption: str) -> dict:
@@ -272,6 +375,8 @@ def main() -> int:
         description="Generate 1 konten @containermu (PNG 1080x1350 + caption IG) dan kirim ke Telegram"
     )
     parser.add_argument("--dalil-id", default=None, help="Pilih dalil_id spesifik (opsional)")
+    parser.add_argument("--source", choices=("auto", "bank", "hadeethenc"), default="auto", help="Sumber dalil (auto: bank lalu fallback HadeethEnc)")
+    parser.add_argument("--category-id", default="5", help="Kategori HadeethEnc saat mengambil otomatis (default: 5 = Keutamaan dan Adab)")
     parser.add_argument("--theme", default="auto", help="Nama tema atau 'auto' (default: 4 tema berpapan)")
     parser.add_argument("--output-dir", default=None, help="Override folder output")
     parser.add_argument("--dry-run", action="store_true", help="Render & QA saja tanpa kirim Telegram")
@@ -310,7 +415,7 @@ def main() -> int:
         if not git_pull_sync():
             return 1
 
-    dalil = pick_dalil(args.dalil_id)
+    dalil = pick_dalil(args.dalil_id, source_mode=args.source, category_id=args.category_id)
     out_dir = Path(args.output_dir) if args.output_dir else build_output_dir(dalil["id"])
     payload = build_post_payload(dalil, args.theme)
 

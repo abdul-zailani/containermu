@@ -14,7 +14,12 @@ Repositori ini berisi tooling, aset brand, dan **Antigravity Skills** untuk meng
 Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Wajib Melalui `dalil-validator`:** Cek keabsahan sumber dan pastikan `dalil_id` belum pernah digunakan di `data/posted-history.json`.
 - **Wajib Takhrij Jelas:** Cantumkan nama perawi dan nomor hadist/kitab rujukan (contoh: *HR. Bukhari no. 6464 & Muslim no. 783*, atau keterangan derajat dari ulama ahli hadist seperti *Shahih menurut Syaikh Al-Albani*).
-- **Ayat Al-Qur'an:** Verifikasi teks Arab & terjemahan resmi melalui `dalil_registry.py verify-quran`. Jangan menebak atau memparafrase ayat dari ingatan.
+- **Ayat Al-Qur'an:** Verifikasi teks Arab & terjemahan resmi melalui `dalil_registry.py verify-quran` (mendukung **QuranEnc** `indonesian_affairs` v1.0.1 & `indonesian_sabiq` v1.1.3 serta `equran.id`, dengan cache lokal di `data/cache/`). Jangan menebak atau memparafrase ayat dari ingatan.
+- **Hadist via HadeethEnc:** Gunakan `dalil_registry.py verify-hadith` / `search-hadith` (atau SQLite lokal di `data/cache/`).
+- **Kepatuhan Izin Tertulis IslamHouse / QuranEnc / HadeethEnc:**
+  - Teks yang diambil dari QuranEnc/HadeethEnc/IslamHouse harus dikutip **persis apa adanya** — AI **tidak boleh** menerjemahkan, meringkas, atau menjelaskan ulang teks mereka (penjelasan hadist ditampilkan utuh atau cukup diberi tautannya).
+  - Atribusi wajib tampil **di gambar/video AND caption**: nama terjemahan + versi + `Sumber: QuranEnc.com` (ayat), `Sumber: HadeethEnc.com` (hadis), atau judul + `Sumber: IslamHouse.com` + tautan (artikel).
+  - **Jangan** commit atau mendistribusikan ulang berkas data/cache mentah mereka ke repositori Git terbuka (`data/cache/` & `*.sqlite` di-ignore).
 - **Hanya Shahih atau Hasan:** Dilarang memakai hadist *dhaif* (lemah), *maudhu'* (palsu), atau kutipan tanpa asal-usul jelas. Dilarang mengarang nomor hadist.
 - **Kutipan Ulama / Atsar:** Diperbolehkan mengutip perkataan Salafush Shalih atau ulama mu'tabar (misalnya Ibnu Qayyim al-Jauziyyah, Ibnul Jauzi, Syaikh Bin Baz, Syaikh Utsaimin) dengan menyebutkan nama ulama/kitabnya.
 

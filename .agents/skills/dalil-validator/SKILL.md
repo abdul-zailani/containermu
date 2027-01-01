@@ -25,12 +25,25 @@ Gunakan skill ini **sebelum** menjalankan `hadist-quote-generator` atau `meta-po
    python3 .agents/skills/dalil-validator/scripts/dalil_registry.py available
    ```
 
-2. **Verifikasi Sumber Dalil (Hybrid):**
-   - **Ayat Al-Qur'an:** Gunakan sub-perintah `verify-quran` untuk mengambil teks Arab & terjemahan Indonesia resmi langsung dari API (`api.quran.com` / `equran.id`):
+2. **Verifikasi Sumber Dalil (Hybrid — QuranEnc, HadeethEnc, & Bank Lokal):**
+   - **Ayat Al-Qur'an (QuranEnc.com / equran.id):** Gunakan `verify-quran` (default `quranenc` dengan cache lokal di `data/cache/`):
      ```bash
-     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-quran --surah 2 --ayah 168
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-quran --surah 2 --ayah 168 --translation indonesian_affairs
      ```
-   - **Hadist / Atsar:** Ambil dari `data/dalil-bank.json` yang sudah terkurasi, atau verifikasi silang melalui `sunnah.com` / `dorar.net` sebelum menambahkannya ke `data/dalil-bank.json`.
+     Terjemahan resmi QuranEnc yang tersedia: `indonesian_affairs` (Terjemahan Kementerian Agama v1.0.1) dan `indonesian_sabiq` (Terjemahan Sabiq v1.1.3).
+   - **Hadist (HadeethEnc.com):** Cari kategori/hadist atau ambil hadis verbatim beserta takhrij & tautan syarah utuh (otomatis ter-cache lokal di `data/cache/`, atau membaca `data/cache/hadeethenc.sqlite` bila tersedia):
+     ```bash
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py hadeethenc-categories
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py search-hadith --category-id 5 --query "adab"
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-hadith --id 66535
+     ```
+   - **Ketentuan Izin IslamHouse / QuranEnc / HadeethEnc (WAJIB):**
+     - Teks ayat/hadist harus dikutip **persis apa adanya** (*verbatim*) — AI **dilarang** menerjemahkan ulang, meringkas, atau menjelaskan ulang teks mereka. Penjelasan (*syarah*) HadeethEnc ditampilkan utuh atau cukup diberi tautannya.
+     - Atribusi sumber wajib tampil **di gambar/video AND keterangan**:
+       - Al-Qur'an: `<Nama Terjemahan> v<versi> · Sumber: QuranEnc.com`
+       - Hadis: `Sumber: HadeethEnc.com`
+       - Artikel IslamHouse: `<Judul>, Sumber: IslamHouse.com, <tautan>`
+     - **Jangan** commit/distribusikan ulang dataset atau cache mentah (`data/cache/`, `*.sqlite`) ke repositori terbuka.
    - **Aturan Ketat:** Hanya terima hadist **Shahih** atau **Hasan** dengan nomor hadist & perawi jelas. Tolak hadist dhaif, maudhu', atau kutipan tanpa sumber.
 
 3. **Catat Setelah Render / Posting:**
