@@ -46,15 +46,15 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.65);
-      border-radius: 32px;
-      padding: 42px 48px 44px 48px;
+      border-radius: 30px;
+      padding: 34px 42px 36px 42px;
       box-shadow: 0 18px 48px rgba(45, 38, 28, 0.08);
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
     }
     .brand-pill {
       display: inline-flex;
@@ -62,58 +62,58 @@
       gap: 10px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
-      font-size: 21px;
+      font-size: 24px;
       letter-spacing: -0.02em;
       color: #1C1E21;
     }
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background-color: #B56345;
     }
     .tag-pill {
-      font-size: 15px;
+      font-size: 19px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #4E5D4E;
       background-color: rgba(234, 229, 220, 0.85);
-      padding: 9px 18px;
+      padding: 9px 20px;
       border-radius: 999px;
     }
     .headline {
       font-family: 'Plus Jakarta Sans', 'Noto Naskh Arabic', 'Amiri', sans-serif;
       font-weight: 800;
-      font-size: 54px;
-      line-height: 1.13;
+      font-size: 62px;
+      line-height: 1.12;
       letter-spacing: -0.03em;
       color: #1C1E21;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .quote-box {
       border-left: 5px solid #B56345;
       padding-left: 24px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .quote-text {
-      font-size: 32px;
-      line-height: 1.42;
+      font-size: 36px;
+      line-height: 1.40;
       font-weight: 500;
       color: #1C1E21;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .quote-source {
-      font-size: 21px;
+      font-size: 24px;
       font-weight: 600;
       color: #4E5D4E;
     }
     .note-text {
-      font-size: 23px;
-      line-height: 1.42;
+      font-size: 25px;
+      line-height: 1.40;
       color: #4F545B;
       font-weight: 400;
-      margin-top: 8px;
+      margin-top: 6px;
     }
     .note-text:empty {
       display: none;
@@ -191,13 +191,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 92px 12px 22px;
+      padding: 13px 92px 13px 24px;
       border-radius: 999px;
       background: rgba(250, 248, 243, 0.82);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.6);
-      font-size: 17px;
+      font-size: 21px;
       color: #4A4F55;
       font-weight: 500;
     }
@@ -237,22 +237,41 @@
   </div>
   <script>
     (function () {
-      const card = document.querySelector('.glass-card');
-      const quote = document.querySelector('.quote-text');
-      const headline = document.querySelector('.headline');
-      if (!card || !quote) return;
-      const maxH = 585;
-      let qSize = parseFloat(getComputedStyle(quote).fontSize);
-      let hSize = headline ? parseFloat(getComputedStyle(headline).fontSize) : 29;
-      while (card.getBoundingClientRect().height > maxH && qSize > 25) {
-        qSize -= 0.5;
-        quote.style.fontSize = qSize + 'px';
-        quote.style.lineHeight = '1.33';
-        if (headline && hSize > 25) {
-          hSize -= 0.5;
-          headline.style.fontSize = hSize + 'px';
+      var card = document.querySelector('.glass-card');
+      if (!card) return;
+      var isLong = card.classList.contains('card--xl') || card.classList.contains('card--long');
+      var MAX_CARD_BOTTOM = isLong ? 620 : 560;
+      var targets = ['.headline', '.quote-text', '.quote-source', '.note-text']
+        .map(function (sel) { return card.querySelector(sel); })
+        .filter(Boolean);
+      var baseSizes = targets.map(function (el) {
+        return parseFloat(getComputedStyle(el).fontSize);
+      });
+
+      function fitCard() {
+        card.style.paddingTop = '';
+        card.style.paddingBottom = '';
+        targets.forEach(function (el, i) { el.style.fontSize = baseSizes[i] + 'px'; });
+
+        if (card.getBoundingClientRect().bottom <= MAX_CARD_BOTTOM) return;
+        card.style.paddingTop = '24px';
+        card.style.paddingBottom = '26px';
+
+        for (var scale = 0.98; scale >= 0.80; scale -= 0.02) {
+          targets.forEach(function (el, i) {
+            var next = baseSizes[i] * scale;
+            if (el.classList.contains('quote-text') && next < 25) next = 25;
+            el.style.fontSize = next.toFixed(2) + 'px';
+          });
+          if (card.getBoundingClientRect().bottom <= MAX_CARD_BOTTOM) break;
         }
       }
+
+      fitCard();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitCard);
+      }
+      window.addEventListener('load', fitCard);
     })();
   </script>
 </body>

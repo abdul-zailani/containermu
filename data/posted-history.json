@@ -66,6 +66,78 @@
       "theme": "pom-bensin",
       "status": "sent-telegram",
       "created_at": "2026-12-27T23:00:09Z"
+    },
+    {
+      "dalil_id": "qs-2-238",
+      "headline": "Jaga Shalat di Tengah Sibukmu.",
+      "format": "single",
+      "theme": "tempat-makan",
+      "status": "sent-telegram",
+      "created_at": "2026-12-28T12:30:15Z"
+    },
+    {
+      "dalil_id": "qs-2-153",
+      "headline": "Sabar dan Shalat Selalu Menolong.",
+      "format": "single",
+      "theme": "masjid",
+      "status": "sent-telegram",
+      "created_at": "2026-12-29T00:00:10Z"
+    },
+    {
+      "dalil_id": "qs-14-7",
+      "headline": "Syukur Bikin Hidup Terasa Cukup.",
+      "format": "single",
+      "theme": "jalanan-iklan",
+      "status": "sent-telegram",
+      "created_at": "2026-12-29T12:30:07Z"
+    },
+    {
+      "dalil_id": "qs-94-5",
+      "headline": "Di Balik Beratnya, Ada Kemudahan.",
+      "format": "single",
+      "theme": "pom-bensin",
+      "status": "sent-telegram",
+      "created_at": "2026-12-30T00:00:07Z"
+    },
+    {
+      "dalil_id": "qs-3-159",
+      "headline": "Lembut Itu Bukan Lemah.",
+      "format": "single",
+      "theme": "tempat-makan",
+      "status": "sent-telegram",
+      "created_at": "2026-12-30T12:30:10Z"
+    },
+    {
+      "dalil_id": "qs-65-3",
+      "headline": "Tawakal Bikin Rezeki Lapang.",
+      "format": "single",
+      "theme": "masjid",
+      "status": "sent-telegram",
+      "created_at": "2026-12-31T00:00:11Z"
+    },
+    {
+      "dalil_id": "bukhari-1",
+      "headline": "Mulai Segalanya dari Niat.",
+      "format": "single",
+      "theme": "jalanan-iklan",
+      "status": "sent-telegram",
+      "created_at": "2026-12-31T12:30:09Z"
+    },
+    {
+      "dalil_id": "bukhari-13",
+      "headline": "Doakan Kebaikan untuk Saudaramu.",
+      "format": "single",
+      "theme": "pom-bensin",
+      "status": "sent-telegram",
+      "created_at": "2027-01-01T00:00:07Z"
+    },
+    {
+      "dalil_id": "bukhari-6018",
+      "headline": "Berkata Baik atau Diam.",
+      "format": "single",
+      "theme": "tempat-makan",
+      "status": "sent-telegram",
+      "created_at": "2027-01-01T12:30:11Z"
     }
   ]
 }

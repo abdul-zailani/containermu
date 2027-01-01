@@ -71,8 +71,8 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - `meta-post-renderer`: Renderer PNG `1080x1350` (6 tema + rotasi otomatis + papan polos opsional) & 4 file teks Meta.
 - `qa-editor-manhaj`: Gatekeeper QA otomatis (`qa_check.py`) & checklist editor manhaj.
 
-### Tooling Harian Portable (`scripts/`)
-- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json`, render PNG + teks Meta, jalankan QA, dan kirim `post_single.png` + `caption_ig.txt` ke Telegram Bot (wajib **raw secret** env/`.env` lokal — **jangan** simpan token di Git; tersedia `--get-chat-id`). Belum terjadwal otomatis di GitHub Actions/VM chat; pasang `cron` (`0 23 * * *` UTC = `06.00 WIB`) di PC/VPS/Termux pribadi.
+### Tooling Harian Portable (`scripts/` & `requirements.txt`)
+- `scripts/daily_telegram.py`: Pilih dalil belum terpakai dari `data/dalil-bank.json`, render PNG + teks Meta, jalankan QA, dan kirim `post_single.png` + `caption_ig.txt` ke Telegram Bot (wajib **raw secret** env/`.env` lokal — **jangan** simpan token di Git; tersedia `--get-chat-id`). Mendukung `--git-sync` (`git pull --rebase` sebelum memilih dalil; abort jika pull gagal untuk mencegah duplikat, lalu commit & push `data/posted-history.json` setelah Telegram terkirim) serta notifikasi peringatan otomatis ke Telegram bila sisa stok dalil ≤ 2 atau habis. Untuk eksekusi terjadwal 2x sehari di server pribadi (jam viral `07:00` & `19:30` WIB), install dependensi dari `requirements.txt` (`playwright`) ke `.venv` lalu pasang `cron` dengan `.venv/bin/python scripts/daily_telegram.py --git-sync`.
 
 ### Skills Vendor GitHub (`.agents/skills.json` → `vendor/skills/instagram-skills/skills`)
 Diaktifkan lewat `include_only` dari `sergebulaev/instagram-skills` (MIT):
