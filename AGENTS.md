@@ -38,13 +38,12 @@ Setiap kali menghasilkan atau menyunting konten keagamaan:
 - **Gaya Visual Kanonis:** **Warm Flat Lo-Fi Clean Illustration** dengan kartu kaca bersih (*frosted glass card*) di atas langit kosong (~60% area atas) pada kanvas `1080x1350` (`4:5` universal).
 - **Karakter Signature (`Faceless`):** Keluarga Muslim 4 orang tanpa wajah (Ayah, Ibu berhijab/gamis rapi, 2 anak perempuan usia 5 & 3 tahun berhijab kecil & helm anak) bersama **Vespa PX klasik bersespan (*sidecar*)** warna *sage green*/*cream*.
 - **Palet Warna:** *Warm Off-White* `#F7F5F0`, *Soft Sand* `#EAE5DC`, *Charcoal* `#1C1E21`, *Sage Olive* `#4E5D4E`, *Warm Terracotta* `#B56345`.
-- **6 Preset Tema Plug-and-Play** (di `.agents/skills/meta-post-renderer/assets/themes/`):
-  - **Rotasi otomatis (`"theme": "auto"`, default — 4 tema berpapan polos kosong):** `jalanan-iklan`, `pom-bensin`, `tempat-makan`, dan `masjid`.
-  - **Pilihan manual (tanpa papan reklame):** `morning-ride` dan `golden-hour`.
-- **Aturan Tempat / Promosi UMKM & Google Maps Opsional:**
-  - Semua template default dibiarkan **polos kosong**.
-  - Jika user menyebutkan nama tempat/masjid/UMKM di sesi chat, isi blok opsional `"place"` (`name`, opsional `promo`). Teks tempat/promo hanya tampil **di dalam papan ilustrasi** — **jangan** menaruh teks promosi iklan di dalam caption.
-  - Jika user melampirkan alamat/link Google Maps, isi `place.address` dan/atau `place.gmaps_url` agar otomatis tampil sebagai `📍` di caption (di atas hashtag).
+- **6 Preset Tema Plug-and-Play** (di `.agents/skills/meta-post-renderer/assets/themes/` — seluruhnya bersih tanpa papan reklame/nama):
+  - **Rotasi otomatis (`"theme": "auto"`, default):** `jalanan-iklan`, `pom-bensin`, `tempat-makan`, dan `masjid`.
+  - **Pilihan manual:** `morning-ride` dan `golden-hour`.
+- **Aturan Lokasi & Google Maps Opsional:**
+  - Seluruh ilustrasi tema dibiarkan bersih tanpa papan reklame.
+  - Jika user melampirkan alamat/link Google Maps pada `"place"`, isi `place.address` dan/atau `place.gmaps_url` agar tampil sebagai `📍` di caption (di atas hashtag).
 - **Audio Feed & Reels/Video:** **Tanpa musik atau instrumen.** Gunakan **murottal Al-Qur'an** (tanpa BGM/instrumen), suara asli mesin Vespa, *ambient* jalanan, atau *voiceover* tenang. Saat merekomendasikan ayat/murottal, selalu verifikasi via `dalil_registry.py verify-quran`.
 
 ## 5. Lean Team & Pipeline Kerja Standar (End-to-End)

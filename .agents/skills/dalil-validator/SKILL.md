@@ -37,6 +37,12 @@ Gunakan skill ini **sebelum** menjalankan `hadist-quote-generator` atau `meta-po
      python3 .agents/skills/dalil-validator/scripts/dalil_registry.py search-hadith --category-id 5 --query "adab"
      python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-hadith --id 66535
      ```
+   - **Artikel/Materi (IslamHouse.com) & Simpan ke Bank Dalil:**
+     ```bash
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py search-islamhouse --type articles
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py verify-islamhouse --id 2845325
+     python3 .agents/skills/dalil-validator/scripts/dalil_registry.py populate-bank --provider hadeethenc --count 5
+     ```
    - **Ketentuan Izin IslamHouse / QuranEnc / HadeethEnc (WAJIB):**
      - Teks ayat/hadist harus dikutip **persis apa adanya** (*verbatim*) — AI **dilarang** menerjemahkan ulang, meringkas, atau menjelaskan ulang teks mereka. Penjelasan (*syarah*) HadeethEnc ditampilkan utuh atau cukup diberi tautannya.
      - Atribusi sumber wajib tampil **di gambar/video AND keterangan**:

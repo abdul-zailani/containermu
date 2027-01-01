@@ -13,6 +13,8 @@ CACHE_DIR = ROOT_DIR / "data" / "cache"
 DEFAULT_SQLITE = CACHE_DIR / "hadeethenc.sqlite"
 
 USER_AGENT = "containermu-validator/1.0"
+ISLAMHOUSE_API_KEY = "paV29H2gm56kvLP"
+ISLAMHOUSE_BASE = f"https://api3.islamhouse.com/v3/{ISLAMHOUSE_API_KEY}/main"
 
 QURANENC_TRANSLATIONS = {
     "indonesian_affairs": {
@@ -147,6 +149,171 @@ def fetch_hadeethenc_one(hadith_id: str, sqlite_path: Path | None = None, refres
     }
 
 
+def fetch_islamhouse_categories(refresh: bool = False) -> dict:
+    cache_path = CACHE_DIR / "islamhouse" / "categories_id.json"
+    url = f"{ISLAMHOUSE_BASE}/get-categories-tree/id/json"
+    return fetch_json_cached(url, cache_path, refresh=refresh)
+
+
+def fetch_islamhouse_items(item_type: str = "articles", page: int = 1, limit: int = 20, refresh: bool = False) -> dict:
+    cache_path = CACHE_DIR / "islamhouse" / f"{item_type}_id_p{page}_n{limit}.json"
+    url = f"{ISLAMHOUSE_BASE}/{item_type}/id/id/{page}/{limit}/json"
+    return fetch_json_cached(url, cache_path, refresh=refresh)
+
+
+def fetch_islamhouse_item(item_id: str, refresh: bool = False) -> dict:
+    cache_path = CACHE_DIR / "islamhouse" / "items_id" / f"{item_id}.json"
+    url = f"{ISLAMHOUSE_BASE}/get-item/{item_id}/id/json"
+    row = fetch_json_cached(url, cache_path, refresh=refresh)
+    if not row or not row.get("title"):
+        raise ValueError(f"Item IslamHouse id={item_id} tidak ditemukan.")
+    item_type = row.get("type", "articles")
+    item_url = f"https://islamhouse.com/id/{item_type}/details/{item_id}"
+    title = row["title"].strip()
+    return {
+        "dalil_id": f"islamhouse-{item_id}",
+        "provider": "islamhouse",
+        "islamhouse_id": str(row.get("id", item_id)),
+        "type": item_type,
+        "title": title,
+        "description": (row.get("description") or "").strip(),
+        "source_attribution": f"{title} · Sumber: IslamHouse.com · {item_url}",
+        "reference_url": item_url,
+    }
+
+
+def save_entry_to_bank(entry: dict) -> bool:
+    """Simpan/perbarui entri referensi (ID + field editorial, tanpa redistribusi teks pihak ketiga) di data/dalil-bank.json."""
+    bank = load_json(BANK_PATH, {"dalil": []})
+    items = bank.setdefault("dalil", [])
+    existing_idx = next((i for i, d in enumerate(items) if d.get("id") == entry.get("id")), None)
+    if existing_idx is not None:
+        return False
+    items.append(entry)
+    save_json(BANK_PATH, bank)
+    return True
+
+
+def is_bukhari_muslim(attribution: str) -> bool:
+    low = (attribution or "").lower()
+    return any(k in low for k in ("bukhari", "bukhārī", "muslim", "muttafaqun"))
+
+
+def cmd_islamhouse_categories(args) -> int:
+    data = fetch_islamhouse_categories(refresh=args.refresh)
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_search_islamhouse(args) -> int:
+    payload = fetch_islamhouse_items(args.type, page=args.page, limit=args.limit, refresh=args.refresh)
+    items = payload.get("data", [])
+    if args.query:
+        q = args.query.lower()
+        items = [it for it in items if q in (it.get("title") or "").lower() or q in (it.get("description") or "").lower()]
+    print(json.dumps({"data": items}, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_verify_islamhouse(args) -> int:
+    data = fetch_islamhouse_item(args.id, refresh=args.refresh)
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_populate_bank(args) -> int:
+    bank = load_json(BANK_PATH, {"dalil": []})
+    existing_ids = {d.get("id") for d in bank.get("dalil", [])}
+    added = 0
+
+    if args.provider == "hadeethenc":
+        cat_presets = {
+            "5": ("ADAB & KEUTAMAAN", "Mutiara Adab & Keutamaan."),
+            "3": ("AKIDAH & TAUHID", "Menjaga Kemurnian Akidah."),
+        }
+        cats = [args.category_id] if args.category_id else ["5", "3"]
+        for cat in cats:
+            if added >= args.count:
+                break
+            theme_tag, headline = cat_presets.get(cat, ("PENGINGAT SUNNAH", "Mutiara Hadis Shahih."))
+            for page in range(1, 11):
+                if added >= args.count:
+                    break
+                cache_path = CACHE_DIR / "hadeethenc" / f"list_id_{cat}_p{page}_n20.json"
+                url = f"https://hadeethenc.com/api/v1/hadeeths/list/?language=id&category_id={cat}&page={page}&per_page=20"
+                payload = fetch_json_cached(url, cache_path)
+                items = payload.get("data", [])
+                if not items:
+                    break
+                for it in items:
+                    if added >= args.count:
+                        break
+                    hid = str(it["id"])
+                    did = f"hadeethenc-{hid}"
+                    if did in existing_ids:
+                        continue
+                    h = fetch_hadeethenc_one(hid)
+                    attr = (h.get("attribution") or "").strip()
+                    if not is_bukhari_muslim(attr):
+                        continue
+                    if len(h["hadeeth"]) > args.max_chars:
+                        continue
+                    entry = {
+                        "id": did,
+                        "type": "hadist",
+                        "theme_tag": theme_tag,
+                        "provider": "hadeethenc",
+                        "hadeethenc_id": hid,
+                        "source": attr,
+                        "grade": (h.get("grade") or "").strip(),
+                        "headline": headline,
+                        "note": "",
+                        "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
+                        "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
+                        "cta": "Simpan & bagikan pengingat ini.",
+                        "reference_url": h["explanation_url"],
+                    }
+                    if save_entry_to_bank(entry):
+                        existing_ids.add(did)
+                        added += 1
+                        print(f"+ {did}: {attr} ({len(h['hadeeth'])} chars)")
+    elif args.provider == "islamhouse":
+        payload = fetch_islamhouse_items("articles", page=1, limit=20)
+        for it in payload.get("data", []):
+            if added >= args.count:
+                break
+            iid = str(it["id"])
+            did = f"islamhouse-{iid}"
+            if did in existing_ids:
+                continue
+            item = fetch_islamhouse_item(iid)
+            desc = item.get("description") or ""
+            if not desc or len(desc) > args.max_chars:
+                continue
+            entry = {
+                "id": did,
+                "type": "artikel",
+                "theme_tag": "PENGINGAT HARIAN",
+                "provider": "islamhouse",
+                "islamhouse_id": iid,
+                "source": item["title"],
+                "grade": "Artikel IslamHouse",
+                "headline": "Catatan Pengingat Hari Ini.",
+                "note": "",
+                "hook": "Ringkasan ilmu ringan untuk menemani perjalanan hari ini.",
+                "reflection": "Semoga menjadi pengingat yang bermanfaat untuk kita semua.",
+                "cta": "Baca selengkapnya lewat tautan sumber.",
+                "reference_url": item["reference_url"],
+            }
+            if save_entry_to_bank(entry):
+                existing_ids.add(did)
+                added += 1
+                print(f"+ {did}: {item['title'][:60]}")
+
+    print(f"Selesai: {added} entri baru ditambahkan ke {BANK_PATH}.")
+    return 0
+
+
 def cmd_check(args) -> int:
     history = load_json(HISTORY_PATH, {"posts": []})
     used_ids = {p["dalil_id"] for p in history.get("posts", [])}
@@ -216,9 +383,11 @@ def cmd_verify_hadith(args) -> int:
 def cmd_cache_status(_args) -> int:
     q_files = list((CACHE_DIR / "quranenc").rglob("*.json")) if (CACHE_DIR / "quranenc").exists() else []
     h_files = list((CACHE_DIR / "hadeethenc" / "hadiths_id").glob("*.json")) if (CACHE_DIR / "hadeethenc" / "hadiths_id").exists() else []
+    i_files = list((CACHE_DIR / "islamhouse" / "items_id").glob("*.json")) if (CACHE_DIR / "islamhouse" / "items_id").exists() else []
     print(f"Cache dir: {CACHE_DIR}")
     print(f"  QuranEnc cached ayahs: {len(q_files)}")
     print(f"  HadeethEnc cached hadiths: {len(h_files)}")
+    print(f"  IslamHouse cached items: {len(i_files)}")
     print(f"  HadeethEnc SQLite ({DEFAULT_SQLITE.name}): {'ada' if DEFAULT_SQLITE.exists() else 'tidak ada'}")
     return 0
 
@@ -296,8 +465,32 @@ def main() -> int:
     p_hadith.add_argument("--refresh", action="store_true")
     p_hadith.set_defaults(func=cmd_verify_hadith)
 
-    p_cache = sub.add_parser("cache-status", help="Lihat status cache lokal QuranEnc & HadeethEnc")
+    p_cache = sub.add_parser("cache-status", help="Lihat status cache lokal QuranEnc, HadeethEnc & IslamHouse")
     p_cache.set_defaults(func=cmd_cache_status)
+
+    p_ih_cats = sub.add_parser("islamhouse-categories", help="Lihat bagan kategori IslamHouse (id)")
+    p_ih_cats.add_argument("--refresh", action="store_true")
+    p_ih_cats.set_defaults(func=cmd_islamhouse_categories)
+
+    p_ih_search = sub.add_parser("search-islamhouse", help="Cari artikel/buku IslamHouse berbahasa Indonesia")
+    p_ih_search.add_argument("--type", choices=("articles", "books", "showall"), default="articles")
+    p_ih_search.add_argument("--query", default="")
+    p_ih_search.add_argument("--page", type=int, default=1)
+    p_ih_search.add_argument("--limit", type=int, default=20)
+    p_ih_search.add_argument("--refresh", action="store_true")
+    p_ih_search.set_defaults(func=cmd_search_islamhouse)
+
+    p_ih_one = sub.add_parser("verify-islamhouse", help="Ambil detail item IslamHouse + atribusi wajib")
+    p_ih_one.add_argument("--id", required=True)
+    p_ih_one.add_argument("--refresh", action="store_true")
+    p_ih_one.set_defaults(func=cmd_verify_islamhouse)
+
+    p_pop = sub.add_parser("populate-bank", help="Tambah referensi HadeethEnc/IslamHouse ke data/dalil-bank.json agar siap diolah")
+    p_pop.add_argument("--provider", choices=("hadeethenc", "islamhouse"), default="hadeethenc")
+    p_pop.add_argument("--category-id", default="")
+    p_pop.add_argument("--count", type=int, default=5)
+    p_pop.add_argument("--max-chars", type=int, default=550)
+    p_pop.set_defaults(func=cmd_populate_bank)
 
     p_log = sub.add_parser("log", help="Catat postingan ke posted-history.json")
     p_log.add_argument("--dalil_id", "--dalil-id", dest="dalil_id", required=True)

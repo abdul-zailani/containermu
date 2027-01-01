@@ -61,11 +61,20 @@ def resolve_dalil_from_provider(dalil: dict) -> dict:
     elif provider == "hadeethenc":
         h = dalil_registry.fetch_hadeethenc_one(str(dalil["hadeethenc_id"]))
         resolved.setdefault("translation_id", h["hadeeth"])
-        resolved.setdefault("quote", h["hadeeth"])
+        resolved.setdefault("quote", extract_verbatim_sabda(h["hadeeth"]))
         resolved.setdefault("source", h["attribution"] or f"HadeethEnc #{h['hadeethenc_id']}")
         resolved.setdefault("grade", h["grade"])
         resolved.setdefault("source_attribution", h["source_attribution"])
         resolved.setdefault("explanation_url", h["explanation_url"])
+    elif provider == "islamhouse":
+        ih = dalil_registry.fetch_islamhouse_item(str(dalil["islamhouse_id"]))
+        text = ih["description"] or ih["title"]
+        resolved.setdefault("translation_id", text)
+        resolved.setdefault("quote", text)
+        resolved.setdefault("source", ih["title"])
+        resolved.setdefault("grade", "IslamHouse")
+        resolved.setdefault("source_attribution", ih["source_attribution"])
+        resolved.setdefault("reference_url", ih["reference_url"])
     return resolved
 
 
@@ -89,7 +98,7 @@ def extract_verbatim_sabda(text: str) -> str:
     return s
 
 
-def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_chars: int = 210) -> dict:
+def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_chars: int = 550, persist_to_bank: bool = True) -> dict:
     sys.path.insert(0, str(REGISTRY_SCRIPT.parent))
     import dalil_registry  # noqa: E402
 
@@ -118,7 +127,7 @@ def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_ch
                 full_text = h["hadeeth"].strip()
                 card_quote = extract_verbatim_sabda(full_text)
                 if len(card_quote) <= max_card_chars:
-                    return {
+                    entry = {
                         "id": dalil_id,
                         "type": "hadist",
                         "theme_tag": theme_tag,
@@ -127,15 +136,19 @@ def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_ch
                         "source": attr,
                         "grade": (h.get("grade") or "").strip(),
                         "headline": headline,
-                        "quote": card_quote,
-                        "translation_id": full_text,
                         "note": "",
                         "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
                         "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
                         "cta": "Simpan & bagikan pengingat ini.",
-                        "source_attribution": h["source_attribution"],
-                        "explanation_url": h["explanation_url"],
+                        "reference_url": h["explanation_url"],
                     }
+                    if persist_to_bank:
+                        dalil_registry.save_entry_to_bank(entry)
+                    entry["quote"] = card_quote
+                    entry["translation_id"] = full_text
+                    entry["source_attribution"] = h["source_attribution"]
+                    entry["explanation_url"] = h["explanation_url"]
+                    return entry
 
     raise SystemExit(
         f"ERROR: Tidak ditemukan hadis Bukhari/Muslim baru di HadeethEnc (kategori {categories}) yang <= {max_card_chars} karakter."
@@ -206,7 +219,7 @@ def build_post_payload(dalil: dict, theme: str) -> dict:
 
     if dalil.get("type") == "quran":
         body = f'Allah ﷻ berfirman:\n"{dalil["translation_id"]}"\n({dalil["source"]})'
-    elif dalil.get("provider") == "hadeethenc":
+    elif dalil.get("provider") in ("hadeethenc", "islamhouse"):
         grade_suffix = f" — {dalil['grade']}" if dalil.get("grade") else ""
         body = f'{dalil["translation_id"]}\n({dalil["source"]}{grade_suffix})'
     else:
@@ -313,9 +326,9 @@ def git_pull_sync() -> bool:
 
 
 def git_push_history(dalil_id: str) -> None:
-    """Commit and push updated data/posted-history.json after Telegram delivery; warn on failure."""
+    """Commit and push updated data/posted-history.json and data/dalil-bank.json after Telegram delivery; warn on failure."""
     add_proc = subprocess.run(
-        ["git", "add", "--", "data/posted-history.json"],
+        ["git", "add", "--", "data/posted-history.json", "data/dalil-bank.json"],
         cwd=ROOT_DIR,
         capture_output=True,
         text=True,
@@ -326,15 +339,15 @@ def git_push_history(dalil_id: str) -> None:
         return
 
     diff_proc = subprocess.run(
-        ["git", "diff", "--cached", "--quiet", "--", "data/posted-history.json"],
+        ["git", "diff", "--cached", "--quiet", "--", "data/posted-history.json", "data/dalil-bank.json"],
         cwd=ROOT_DIR,
     )
     if diff_proc.returncode == 0:
-        print("GIT SYNC: tidak ada perubahan baru pada data/posted-history.json.")
+        print("GIT SYNC: tidak ada perubahan baru pada data/posted-history.json / data/dalil-bank.json.")
         return
 
     commit_proc = subprocess.run(
-        ["git", "commit", "-m", f"chore(history): log sent dalil {dalil_id}", "--", "data/posted-history.json"],
+        ["git", "commit", "-m", f"chore(history): log sent dalil {dalil_id}", "--", "data/posted-history.json", "data/dalil-bank.json"],
         cwd=ROOT_DIR,
         capture_output=True,
         text=True,
