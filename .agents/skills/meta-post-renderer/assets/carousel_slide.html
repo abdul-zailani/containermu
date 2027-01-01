@@ -32,7 +32,7 @@
       z-index: 1;
       width: 100%;
       height: 100%;
-      padding: 44px 44px 36px 44px;
+      padding: 36px 34px 32px 34px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -117,52 +117,52 @@
       font-weight: 500;
     }
     .glass-card.card--medium {
-      padding: 32px 40px 34px 40px;
+      padding: 30px 36px 32px 36px;
     }
     .glass-card.card--medium .top-bar {
-      margin-bottom: 18px;
-    }
-    .glass-card.card--medium .headline {
-      font-size: 44px;
       margin-bottom: 16px;
     }
+    .glass-card.card--medium .headline {
+      font-size: 42px;
+      margin-bottom: 14px;
+    }
     .glass-card.card--medium .quote-text {
-      font-size: 28px;
-      line-height: 1.4;
-    }
-    .glass-card.card--long {
-      padding: 28px 36px 30px 36px;
-    }
-    .glass-card.card--long .top-bar {
-      margin-bottom: 14px;
-    }
-    .glass-card.card--long .headline {
-      font-size: 36px;
-      margin-bottom: 14px;
-    }
-    .glass-card.card--long .quote-text {
-      font-size: 26px;
+      font-size: 31px;
       line-height: 1.38;
     }
+    .glass-card.card--long {
+      padding: 26px 32px 28px 32px;
+    }
+    .glass-card.card--long .top-bar {
+      margin-bottom: 12px;
+    }
+    .glass-card.card--long .headline {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+    .glass-card.card--long .quote-text {
+      font-size: 29.5px;
+      line-height: 1.36;
+    }
     .glass-card.card--long .quote-source {
-      font-size: 18.5px;
+      font-size: 19.5px;
     }
     .glass-card.card--xl {
-      padding: 24px 32px 26px 32px;
+      padding: 22px 28px 24px 28px;
     }
     .glass-card.card--xl .top-bar {
       margin-bottom: 10px;
     }
     .glass-card.card--xl .headline {
-      font-size: 30px;
+      font-size: 29px;
       margin-bottom: 10px;
     }
     .glass-card.card--xl .quote-text {
-      font-size: 25px;
+      font-size: 28.5px;
       line-height: 1.35;
     }
     .glass-card.card--xl .quote-source {
-      font-size: 18px;
+      font-size: 19.5px;
     }
     .bottom-footer {
       display: flex;
@@ -211,15 +211,15 @@
       const quote = document.querySelector('.quote-text');
       const headline = document.querySelector('.headline');
       if (!card || !quote) return;
-      const maxH = 560;
+      const maxH = 585;
       let qSize = parseFloat(getComputedStyle(quote).fontSize);
-      let hSize = headline ? parseFloat(getComputedStyle(headline).fontSize) : 30;
-      while (card.getBoundingClientRect().height > maxH && qSize > 22) {
-        qSize -= 1;
+      let hSize = headline ? parseFloat(getComputedStyle(headline).fontSize) : 29;
+      while (card.getBoundingClientRect().height > maxH && qSize > 25) {
+        qSize -= 0.5;
         quote.style.fontSize = qSize + 'px';
-        quote.style.lineHeight = '1.34';
-        if (headline && hSize > 26) {
-          hSize -= 1;
+        quote.style.lineHeight = '1.33';
+        if (headline && hSize > 25) {
+          hSize -= 0.5;
           headline.style.fontSize = hSize + 'px';
         }
       }
