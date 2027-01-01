@@ -138,6 +138,13 @@ def get_hashtags(data: dict, cap: dict) -> list[str]:
     return list(hashtags)
 
 
+def clean_outer_quotes(text: str) -> str:
+    s = (text or "").strip()
+    while len(s) >= 2 and s[0] in ('"', "“", "'") and s[-1] in ('"', "”", "'"):
+        s = s[1:-1].strip()
+    return s
+
+
 def format_card_source(item: dict) -> str:
     source = (item.get("source") or "").strip()
     attr = (item.get("source_attribution") or "").strip()
@@ -218,7 +225,7 @@ def build_threads_post(data: dict) -> str | None:
 
     card_source = format_card_source(data)
     if data.get("quote") and card_source:
-        parts.append(f'“{data["quote"].strip()}” ({card_source})')
+        parts.append(f'“{clean_outer_quotes(data["quote"])}” ({card_source})')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
 
@@ -233,7 +240,7 @@ def build_threads_post(data: dict) -> str | None:
     text = "\n\n".join(parts)
     if len(text) > 500:
         # Keep auto-derived Threads post strictly <= 500 chars
-        short_parts = [p for p in (hook, f'“{data["quote"].strip()}” ({card_source})' if data.get("quote") and card_source else "", loc_line) if p]
+        short_parts = [p for p in (hook, f'“{clean_outer_quotes(data["quote"])}” ({card_source})' if data.get("quote") and card_source else "", loc_line) if p]
         text = "\n\n".join(short_parts)
         if len(text) > 500:
             text = text[:497].rstrip() + "..."
@@ -292,7 +299,7 @@ def build_wa_channel_post(data: dict) -> str | None:
 
     card_source = format_card_source(data)
     if data.get("quote") and card_source:
-        parts.append(f'“{data["quote"].strip()}”\n— {card_source}')
+        parts.append(f'“{clean_outer_quotes(data["quote"])}”\n— {card_source}')
     elif cap.get("body"):
         parts.append(cap["body"].strip())
 
@@ -318,9 +325,9 @@ def build_single(data: dict) -> str:
         "{{IMAGE_SRC}}": img_uri,
         "{{SIGNBOARD_HTML}}": build_signboard_html(theme_name, get_place_data(data)),
         "{{HEADLINE}}": html.escape(data["headline"]),
-        "{{QUOTE}}": html.escape(data["quote"]),
+        "{{QUOTE}}": html.escape(clean_outer_quotes(data["quote"])),
         "{{SOURCE}}": html.escape(format_card_source(data)),
-        "{{NOTE}}": html.escape(data.get("note", "")),
+        "{{NOTE}}": html.escape((data.get("note") or "").strip()),
     }
     for k, v in replacements.items():
         template = template.replace(k, v)
@@ -355,7 +362,7 @@ def build_carousel_slide(tag: str, default_theme: str, slide: dict, global_place
         {step_html}
         <h1 class="headline">{html.escape(slide['headline'])}</h1>
         <div class="quote-box">
-          <p class="quote-text">“{html.escape(slide['quote'])}”</p>
+          <p class="quote-text">“{html.escape(clean_outer_quotes(slide['quote']))}”</p>
           <div class="quote-source">— {html.escape(format_card_source(slide))}</div>
         </div>
         """

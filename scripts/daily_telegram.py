@@ -69,51 +69,76 @@ def resolve_dalil_from_provider(dalil: dict) -> dict:
     return resolved
 
 
-def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_chars: int = 320) -> dict:
+CATEGORY_PRESETS = {
+    "5": ("ADAB & KEUTAMAAN", "Mutiara Adab & Keutamaan."),
+    "3": ("AKIDAH & TAUHID", "Menjaga Kemurnian Akidah."),
+}
+
+
+def is_bukhari_muslim(attribution: str) -> bool:
+    low = (attribution or "").lower()
+    return any(k in low for k in ("bukhari", "bukhārī", "muslim", "muttafaqun"))
+
+
+def extract_verbatim_sabda(text: str) -> str:
+    """Ambil kutipan sabda Nabi secara verbatim dari tanda kutip pertama yang utuh."""
+    s = (text or "").strip()
+    m = re.search(r'[“"]([^“"]{15,})[”"]', s)
+    if m:
+        return m.group(1).strip()
+    return s
+
+
+def pick_from_hadeethenc(used_ids: set[str], category_id: str = "5", max_card_chars: int = 210) -> dict:
     sys.path.insert(0, str(REGISTRY_SCRIPT.parent))
     import dalil_registry  # noqa: E402
 
-    for page in range(1, 11):
-        cache_path = dalil_registry.CACHE_DIR / "hadeethenc" / f"list_id_{category_id}_p{page}_n20.json"
-        url = (
-            f"https://hadeethenc.com/api/v1/hadeeths/list/?language=id"
-            f"&category_id={category_id}&page={page}&per_page=20"
-        )
-        payload = dalil_registry.fetch_json_cached(url, cache_path)
-        items = payload.get("data", [])
-        if not items:
-            break
-        for item in items:
-            hid = str(item["id"])
-            dalil_id = f"hadeethenc-{hid}"
-            if dalil_id in used_ids:
-                continue
-            h = dalil_registry.fetch_hadeethenc_one(hid)
-            text = h["hadeeth"].strip()
-            if len(text) <= max_chars:
-                title = (h.get("title") or "Pengingat Hadis Hari Ini").strip()
-                headline = title if len(title) <= 68 else title[:65].rstrip() + "..."
-                return {
-                    "id": dalil_id,
-                    "type": "hadist",
-                    "theme_tag": "ADAB & KEUTAMAAN",
-                    "provider": "hadeethenc",
-                    "hadeethenc_id": hid,
-                    "source": h["attribution"] or f"HadeethEnc #{hid}",
-                    "grade": h["grade"] or "Shahih/Hasan",
-                    "headline": headline,
-                    "quote": text,
-                    "translation_id": text,
-                    "note": "Baca penjelasan lengkap hadis ini melalui tautan sumber.",
-                    "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
-                    "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
-                    "cta": "Simpan & bagikan pengingat ini.",
-                    "source_attribution": h["source_attribution"],
-                    "explanation_url": h["explanation_url"],
-                }
+    categories = [category_id] if category_id != "5" else ["5", "3"]
+    for cat in categories:
+        theme_tag, headline = CATEGORY_PRESETS.get(cat, ("PENGINGAT SUNNAH", "Mutiara Hadis Shahih."))
+        for page in range(1, 11):
+            cache_path = dalil_registry.CACHE_DIR / "hadeethenc" / f"list_id_{cat}_p{page}_n20.json"
+            url = (
+                f"https://hadeethenc.com/api/v1/hadeeths/list/?language=id"
+                f"&category_id={cat}&page={page}&per_page=20"
+            )
+            payload = dalil_registry.fetch_json_cached(url, cache_path)
+            items = payload.get("data", [])
+            if not items:
+                break
+            for item in items:
+                hid = str(item["id"])
+                dalil_id = f"hadeethenc-{hid}"
+                if dalil_id in used_ids:
+                    continue
+                h = dalil_registry.fetch_hadeethenc_one(hid)
+                attr = (h.get("attribution") or "").strip()
+                if not is_bukhari_muslim(attr):
+                    continue
+                full_text = h["hadeeth"].strip()
+                card_quote = extract_verbatim_sabda(full_text)
+                if len(card_quote) <= max_card_chars:
+                    return {
+                        "id": dalil_id,
+                        "type": "hadist",
+                        "theme_tag": theme_tag,
+                        "provider": "hadeethenc",
+                        "hadeethenc_id": hid,
+                        "source": attr,
+                        "grade": (h.get("grade") or "").strip(),
+                        "headline": headline,
+                        "quote": card_quote,
+                        "translation_id": full_text,
+                        "note": "",
+                        "hook": "Pengingat hadis shahih untuk menemani langkah hari ini.",
+                        "reflection": "Semoga Allah memudahkan kita mengamalkan sunnah Nabi ﷺ dalam keseharian.",
+                        "cta": "Simpan & bagikan pengingat ini.",
+                        "source_attribution": h["source_attribution"],
+                        "explanation_url": h["explanation_url"],
+                    }
 
     raise SystemExit(
-        f"ERROR: Tidak ditemukan hadis HadeethEnc baru (kategori {category_id}) yang <= {max_chars} karakter."
+        f"ERROR: Tidak ditemukan hadis Bukhari/Muslim baru di HadeethEnc (kategori {categories}) yang <= {max_card_chars} karakter."
     )
 
 
@@ -125,15 +150,17 @@ def pick_dalil(requested_id: str | None, source_mode: str = "auto", category_id:
     if requested_id:
         if requested_id.startswith("hadeethenc-"):
             hid = requested_id.split("-", 1)[1]
-            return resolve_dalil_from_provider({
+            resolved = resolve_dalil_from_provider({
                 "id": requested_id,
                 "type": "hadist",
                 "theme_tag": "ADAB & KEUTAMAAN",
                 "provider": "hadeethenc",
                 "hadeethenc_id": hid,
-                "headline": "Pengingat Hadis Hari Ini.",
-                "note": "Baca penjelasan lengkap hadis ini melalui tautan sumber.",
+                "headline": "Mutiara Adab & Keutamaan.",
+                "note": "",
             })
+            resolved["quote"] = extract_verbatim_sabda(resolved["translation_id"])
+            return resolved
         match = next((d for d in bank if d["id"] == requested_id), None)
         if not match:
             raise SystemExit(f"ERROR: dalil_id '{requested_id}' tidak ditemukan di {BANK_PATH}")
@@ -172,13 +199,16 @@ def build_output_dir(dalil_id: str) -> Path:
 def build_post_payload(dalil: dict, theme: str) -> dict:
     headline = dalil.get("headline") or f"Pengingat {dalil['theme_tag'].title()}."
     quote = dalil.get("quote") or dalil["translation_id"]
-    note = dalil.get("note") or "Semoga jadi pengingat ringan yang menenangkan hati hari ini."
+    note = dalil["note"] if "note" in dalil else "Semoga jadi pengingat ringan yang menenangkan hati hari ini."
     hook = dalil.get("hook") or f"Pengingat ringan sebelum lanjut beraktivitas hari ini."
     reflection = dalil.get("reflection") or note
     cta = dalil.get("cta") or "Simpan pengingat ini untuk hari-harimu."
 
     if dalil.get("type") == "quran":
         body = f'Allah ﷻ berfirman:\n"{dalil["translation_id"]}"\n({dalil["source"]})'
+    elif dalil.get("provider") == "hadeethenc":
+        grade_suffix = f" — {dalil['grade']}" if dalil.get("grade") else ""
+        body = f'{dalil["translation_id"]}\n({dalil["source"]}{grade_suffix})'
     else:
         body = f'Rasulullah ﷺ bersabda:\n"{dalil["translation_id"]}"\n({dalil["source"]} — {dalil["grade"]})'
 
